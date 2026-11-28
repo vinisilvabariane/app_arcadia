@@ -213,7 +213,10 @@ export function hasCover(g: Game): boolean {
    - pergunta até 50 títulos num pedido só (com as variações de cada nome), sem busca livre;
    - espaça os pedidos e, se for bloqueado, espera 10 minutos sem marcar nada como "sem capa";
    - guarda no navegador: capa achada fica pra sempre; "não achou" vale 7 dias. */
-const WIKI_KEY = 'arc-wikicapa-v2'; // v2: capa do remake em console novo (Link's Awakening 2019 no Switch)
+// v2: capa do remake em console novo (Link's Awakening 2019 no Switch); v3: remaster sem capa própria fica sem capa
+const WIKI_KEY = 'arc-wikicapa-v3';
+/** nome que indica versão nova de um jogo antigo */
+const REMASTER = /\b(remaster(ed)?|hd|deluxe|definitive|remake|dx|reforged|director'?s cut|golden|royal)\b/i;
 const WIKI_MISS_TTL = 7 * 864e5;
 type WikiMem = Record<string, { u: string; t: number }>;
 let wikiMem: WikiMem | null = null;
@@ -372,6 +375,7 @@ async function runWiki(): Promise<void> {
     }
     // remakes: "Título (AAAA video game)" pra cada ano desde o lançamento do console
     const thisYear = new Date().getFullYear();
+    const upgraded = new Set<string>();
     for (let i = 0; i < upgrade.length; ) {
       const names = new Map<string, string>();
       for (; i < upgrade.length && names.size < 40; i++) {
@@ -381,9 +385,17 @@ async function runWiki(): Promise<void> {
       const more = await askWiki([...names.keys()]);
       for (const [name, k] of names) {
         const pages = more.get(name);
-        if (pages?.[0]) found[k] = pages[0].thumbnail!.source;
+        if (pages?.[0]) {
+          found[k] = pages[0].thumbnail!.source;
+          upgraded.add(k);
+        }
       }
     }
+    // "Metroid Prime Remastered" no Switch e só existe o artigo de 2002: a capa seria a do GameCube.
+    // Melhor ficar sem capa (o card mostra o título) do que mostrar a do jogo antigo.
+    upgrade.forEach(({ k }) => {
+      if (!upgraded.has(k) && REMASTER.test(wikiPending.get(k)!.t)) delete found[k];
+    });
     const mem = wm();
     const now = Date.now();
     keys.forEach((k) => {

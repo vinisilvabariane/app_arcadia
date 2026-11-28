@@ -441,7 +441,8 @@ function trazerPastasDeOutros() {
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(1000)) { Logger.log('Já tem uma cópia rodando. Tente de novo daqui a pouco.'); return; }
   const st = { t0: Date.now(), pastas: 0, movidos: 0, copiados: 0, erros: 0, parou: false, log: [], meus: {},
-    eu: Session.getEffectiveUser().getEmail(), livre: espacoLivre_() };
+    // seu e-mail = dono da raiz do seu Drive (Session.getEffectiveUser pediria mais uma permissão)
+    eu: DriveApp.getRootFolder().getOwner().getEmail(), livre: espacoLivre_() };
   try {
     migrarDentro_(DriveApp.getFolderById(ROOT_FOLDER_ID), st, 0);
   } finally {

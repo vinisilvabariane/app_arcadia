@@ -204,7 +204,111 @@ export function hasCover(g: Game): boolean {
   if (g.folder) return false;
   const hit = g.sys ? findCover(g) : null;
   if (hit !== null) return true;
-  return !!wikiKnown(g); // capa da Wikipédia já encontrada antes
+  return !!eshopKnown(g) || !!wikiKnown(g); // capa da eShop ou da Wikipédia já encontrada antes
+}
+
+/* ---------- Switch e Switch 2: capa oficial da eShop europeia da Nintendo ----------
+   Fonte principal desses consoles: é a arte da versão de Switch (o remaster tem a capa dele,
+   não a do jogo original). A busca da eShop não libera acesso direto do navegador (CORS),
+   mas aceita JSONP: a resposta vem como um script que chama uma função nossa.
+   Um pedido por jogo, espaçados; resultado guardado no navegador como as outras capas. */
+const ESHOP_KEY = 'arc-eshop-v1';
+const ESHOP_CONSOLES = new Set(['Switch', 'NS2']);
+let eshopMem: WikiMem | null = null;
+const em = () => (eshopMem ??= storage.get<WikiMem>(ESHOP_KEY, {}));
+const eshopQueue: string[] = [];
+const eshopQueued = new Set<string>();
+let eshopRunning = false;
+
+function eshopKnown(g: Game): string | null {
+  if (!ESHOP_CONSOLES.has(g.short)) return null;
+  const t = wikiTitle(g);
+  return (t && em()[t]?.u) || null;
+}
+/** URL da capa na eShop, null (não tem ou não é Switch) ou undefined (ainda vai perguntar). */
+function eshopCover(g: Game): string | null | undefined {
+  if (!ESHOP_CONSOLES.has(g.short)) return null;
+  const t = wikiTitle(g);
+  if (!t) return null;
+  const e = em()[t];
+  if (e && (e.u || Date.now() - e.t < WIKI_MISS_TTL)) return e.u || null;
+  if (!eshopQueued.has(t)) {
+    eshopQueued.add(t);
+    eshopQueue.push(t);
+    void pumpEshop();
+  }
+  return undefined;
+}
+
+let jsonpSeq = 0;
+function jsonp<T>(url: string): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const name = '__arcEshop' + ++jsonpSeq;
+    const s = document.createElement('script');
+    const done = () => {
+      clearTimeout(timer);
+      delete (window as unknown as Record<string, unknown>)[name];
+      s.remove();
+    };
+    const timer = setTimeout(() => (done(), reject(new Error('tempo esgotado'))), 12000);
+    (window as unknown as Record<string, unknown>)[name] = (data: T) => (done(), resolve(data));
+    s.onerror = () => (done(), reject(new Error('falhou')));
+    s.src = url + '&json.wrf=' + name;
+    document.head.appendChild(s);
+  });
+}
+
+interface EshopDoc {
+  title: string;
+  image_url?: string;
+  image_url_sq_s?: string;
+}
+/** Quantas palavras sobram no nome da eShop, ou -1 se não for o mesmo jogo. */
+function extraWords(mine: string, theirs: string): number {
+  const want = coverWords(mine).filter((w) => w.length > 1 || /\d/.test(w));
+  const have = coverWords(theirs);
+  if (!want.length) return -1;
+  const miss = want.filter((w) => !have.some((h) => nearWord(w, h))).length;
+  if (miss > (want.length >= 3 ? 1 : 0)) return -1;
+  return have.length - (want.length - miss);
+}
+
+async function pumpEshop(): Promise<void> {
+  if (eshopRunning) return;
+  eshopRunning = true;
+  while (eshopQueue.length) {
+    const t = eshopQueue.shift()!;
+    const q = t.replace(/\s+(1|I)$/, '').replace(/[^\p{L}\p{N}' ]+/gu, ' ').trim();
+    try {
+      const url =
+        'https://searching.nintendo-europe.com/en/select?wt=json&rows=6&fl=title,image_url,image_url_sq_s' +
+        '&fq=' + encodeURIComponent('type:GAME AND system_names_txt:"switch"') + '&q=' + encodeURIComponent(q);
+      const res = await jsonp<{ response?: { docs?: EshopDoc[] } }>(url);
+      let best: EshopDoc | null = null;
+      let bestExtra = 99;
+      for (const d of res.response?.docs || []) {
+        const x = extraWords(q, d.title);
+        if (x >= 0 && x < bestExtra && (d.image_url || d.image_url_sq_s)) {
+          best = d;
+          bestExtra = x;
+        }
+      }
+      // "packshot" é a caixa do jogo; quando não tem, vale a arte quadrada
+      const u = best ? (best.image_url && /packshot|\/PS_/i.test(best.image_url) ? best.image_url : best.image_url_sq_s || best.image_url!) : '';
+      const mem = em();
+      mem[t] = { u, t: Date.now() };
+      storage.set(ESHOP_KEY, mem);
+      notify();
+    } catch {
+      // sem rede ou a eShop não respondeu: tenta esse de novo daqui a 10 minutos
+      setTimeout(() => {
+        eshopQueue.push(t);
+        void pumpEshop();
+      }, 10 * 60e3);
+    }
+    await new Promise((r) => setTimeout(r, 350));
+  }
+  eshopRunning = false;
 }
 
 /* ---------- Capa de reserva: a imagem do artigo do jogo na Wikipédia (inglês) ----------
@@ -363,7 +467,7 @@ async function runWiki(): Promise<void> {
       if (pages) cands[k] = [...(cands[k] || []), ...pages];
     }
     const found: Record<string, string> = {};
-    const upgrade: { k: string; title: string; year: number }[] = [];
+    const upgrade: { k: string; title: string; year: number; from: string }[] = [];
     for (const k of keys) {
       const list = cands[k];
       if (!list?.length) continue;
@@ -371,20 +475,23 @@ async function runWiki(): Promise<void> {
       const pick = (year && list.find((p) => pageYear(p) >= year)) || list[0];
       found[k] = pick.thumbnail!.source;
       // console novo e o artigo é de um jogo mais velho: procura o remake ("... (2019 video game)")
-      if (year && pageYear(pick) && pageYear(pick) < year) upgrade.push({ k, title: pick.title.replace(/\s*\([^)]*\)$/, ''), year });
+      if (year && pageYear(pick) && pageYear(pick) < year) upgrade.push({ k, title: pick.title.replace(/\s*\([^)]*\)$/, ''), year, from: pick.title });
     }
     // remakes: "Título (AAAA video game)" pra cada ano desde o lançamento do console
     const thisYear = new Date().getFullYear();
     const upgraded = new Set<string>();
     for (let i = 0; i < upgrade.length; ) {
       const names = new Map<string, string>();
+      const origPage: Record<string, string> = {};
       for (; i < upgrade.length && names.size < 40; i++) {
+        origPage[upgrade[i].k] = upgrade[i].from;
         for (let y = upgrade[i].year; y <= thisYear; y++) names.set(upgrade[i].title + ' (' + y + ' video game)', upgrade[i].k);
       }
       await new Promise((res) => setTimeout(res, 800));
       const more = await askWiki([...names.keys()]);
       for (const [name, k] of names) {
-        const pages = more.get(name);
+        // "Super Mario RPG (2023 video game)" só redireciona pro artigo de 1996: não é remake com capa própria
+        const pages = more.get(name)?.filter((p) => p.title !== origPage[k]);
         if (pages?.[0]) {
           found[k] = pages[0].thumbnail!.source;
           upgraded.add(k);
@@ -423,6 +530,10 @@ const sized = (raw: string, w: number, extra = '') => IMG_PROXY + encodeURICompo
 /** URLs a tentar, em ordem. w = largura em px; blur = imagem minúscula pra fundo desfocado. */
 export function coverUrls(g: Game, w = 320, blur = false): string[] {
   const fromWiki = (): string[] => {
+    // Switch e Switch 2: primeiro a capa oficial da eShop; a Wikipédia só se a eShop não tiver
+    const e = eshopCover(g);
+    if (e) return blur ? [sized(e, 64, '&blur=2')] : [sized(e, w)];
+    if (e === undefined) return []; // ainda perguntando à eShop
     const u = wikiCover(g);
     // miniatura da Wikipédia já é pequena: se o redimensionador falhar, dá pra usar ela direto
     return u ? (blur ? [sized(u, 64, '&blur=2')] : [sized(u, w), u]) : [];

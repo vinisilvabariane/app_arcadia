@@ -56,7 +56,7 @@ Onde mexer nas coisas mais comuns:
 ## De onde vêm os dados
 
 - **Jogos**: um Web App do Google Apps Script lista as pastas do Drive (`getConsoles`, `getGames`, `clearCache`). Cada pasta da raiz é um console.
-- **Capas**: [libretro-thumbnails](https://github.com/libretro-thumbnails), casadas pelo nome do arquivo e redimensionadas pelo wsrv.nl. Quando o libretro não tem (Switch, Xbox 360, PS3…), vale a imagem do artigo do jogo na Wikipédia em inglês, perguntada em lotes de até 50 títulos e guardada no navegador. A lista de nomes de cada console é gerada no deploy (`scripts/fetch-covers.mjs` → `covers/*.json`), porque a API do GitHub só aceita 60 chamadas por hora por IP direto do navegador.
+- **Capas**: [libretro-thumbnails](https://github.com/libretro-thumbnails), casadas pelo nome do arquivo e redimensionadas pelo wsrv.nl. Switch e Switch 2 usam a capa oficial da eShop europeia da Nintendo (via JSONP, porque a busca não libera CORS). Quando o libretro não tem (Xbox 360, PS3…) ou a eShop não acha, vale a imagem do artigo do jogo na Wikipédia em inglês, perguntada em lotes de até 50 títulos e guardada no navegador. A lista de nomes de cada console é gerada no deploy (`scripts/fetch-covers.mjs` → `covers/*.json`), porque a API do GitHub só aceita 60 chamadas por hora por IP direto do navegador.
 - **Sinopses**: Wikipédia (português; se não achar, inglês).
 
 ### Apps Script (`apps-script/`)

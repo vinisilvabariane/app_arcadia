@@ -68,6 +68,7 @@ Funções para rodar à mão no editor:
 | Função | O que faz |
 | --- | --- |
 | `trazerArquivosDeOutros` | Copia para a sua conta os arquivos que outra pessoa subiu nas suas pastas (ficam no seu espaço e não somem se ela apagar) e tira o original. Continua sozinha a cada minuto até acabar. |
+| `trazerPastasDeOutros` | Troca cada pasta criada por outra pessoa por uma sua com o mesmo nome: move os seus arquivos (sem gastar espaço), copia os dela e tira a pasta antiga (ou deixa como `[ANTIGA] ...`, que o site ignora). Continua sozinha até acabar. |
 | `ligarCopiaAutomatica` / `pararCopia` | Liga a cópia de hora em hora e os nomes de arcade 1x por dia / desliga tudo. |
 | `atualizarNomesArcade` | Busca nas listas do MAME e do FBNeo o nome de cada `jogo.zip` das pastas de arcade. O arquivo no Drive não muda (o emulador precisa do nome curto); só o nome que a API manda pro site. BIOS vão pra subpasta `BIOS`. |
 | `gerarRelatorioDuplicados` / `removerDuplicados` | Planilha com os duplicados e, depois de revisar, manda os marcados como REMOVER pra lixeira. |

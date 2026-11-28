@@ -38,6 +38,7 @@ function getConsoles(forceRefresh) {
   const it = root.getFolders();
   while (it.hasNext()) {
     const f = it.next();
+    if (f.getName().indexOf(ANTIGA_PREFIX) === 0) continue; // pasta antiga de outra conta, já esvaziada
     out.push({ id: f.getId(), name: f.getName() });
   }
   out.sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
@@ -86,6 +87,7 @@ function walk_(folder, path, out, depth) {
   const subs = folder.getFolders();
   while (subs.hasNext() && out.length < MAX_FILES) {
     const s = subs.next();
+    if (s.getName().indexOf(ANTIGA_PREFIX) === 0) continue;
     walk_(s, path.concat([s.getName().trim()]), out, depth + 1);
   }
 }
@@ -365,6 +367,7 @@ function copiarPasta_(origem, destino, mesmaPasta, st, prof) {
   const subs = origem.getFolders();
   while (subs.hasNext() && !st.parou) {
     const s = subs.next();
+    if (s.getName().indexOf(ANTIGA_PREFIX) === 0) continue; // pasta antiga: quem cuida é trazerPastasDeOutros
     const alvo = mesmaPasta ? s : subpasta_(destino, s.getName());
     copiarPasta_(s, alvo, mesmaPasta, st, prof + 1);
   }
@@ -420,8 +423,148 @@ function ligarCopiaAutomatica() {
 }
 function desligarCopiaAutomatica() {
   ScriptApp.getProjectTriggers()
-    .filter(t => /^(trazerArquivosDeOutros|atualizarNomesArcade|continuarCopia)$/.test(t.getHandlerFunction()))
+    .filter(t => /^(trazerArquivosDeOutros|atualizarNomesArcade|continuarCopia|continuarPastas)$/.test(t.getHandlerFunction()))
     .forEach(t => ScriptApp.deleteTrigger(t));
+}
+
+// ======================= TRAZER AS PASTAS DE OUTRAS CONTAS =======================
+// Pasta criada por outra pessoa continua sendo dela, mesmo com os arquivos já sendo seus.
+// Isto cria uma pasta SUA com o mesmo nome, no mesmo lugar, e passa tudo pra ela:
+// arquivos seus são movidos (não copia nada, não gasta espaço) e arquivos dela são copiados.
+// A pasta antiga, vazia, sai da sua pasta. Se o Google não deixar (ela é de outra conta),
+// fica com o nome "[ANTIGA] ..." e o site ignora; o dono pode apagar quando quiser.
+// Os IDs dos arquivos não mudam: favoritos e saves continuam valendo.
+const ANTIGA_PREFIX = '[ANTIGA] ';
+
+/** Rode esta função. Se não der tempo de terminar, ela continua sozinha a cada minuto. */
+function trazerPastasDeOutros() {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(1000)) { Logger.log('Já tem uma cópia rodando. Tente de novo daqui a pouco.'); return; }
+  const st = { t0: Date.now(), pastas: 0, movidos: 0, copiados: 0, erros: 0, parou: false, log: [], meus: {},
+    eu: Session.getEffectiveUser().getEmail(), livre: espacoLivre_() };
+  try {
+    migrarDentro_(DriveApp.getFolderById(ROOT_FOLDER_ID), st, 0);
+  } finally {
+    lock.releaseLock();
+  }
+  if (st.pastas || st.movidos || st.copiados) clearCache();
+  if (st.parou) {
+    cancelarContinuacaoPastas_();
+    ScriptApp.newTrigger('continuarPastas').timeBased().after(60 * 1000).create();
+  } else cancelarContinuacaoPastas_();
+  Logger.log(st.log.slice(0, 200).join('\n'));
+  Logger.log('Pastas trocadas: ' + st.pastas + ' · arquivos movidos: ' + st.movidos + ' · copiados: ' + st.copiados + ' · erros: ' + st.erros +
+    (st.parou ? '\nAinda tem coisa: continua sozinho em 1 minuto.' : '\nTudo em dia: todas as pastas são suas.'));
+}
+function continuarPastas() {
+  cancelarContinuacaoPastas_();
+  trazerPastasDeOutros();
+}
+function cancelarContinuacaoPastas_() {
+  ScriptApp.getProjectTriggers()
+    .filter(t => t.getHandlerFunction() === 'continuarPastas')
+    .forEach(t => ScriptApp.deleteTrigger(t));
+}
+
+function ehMinha_(item, st) {
+  try { const dono = item.getOwner(); return !dono || dono.getEmail() === st.eu; } catch (e) { return true; }
+}
+
+/** Olha as subpastas de "pai": a de outra conta é trocada por uma sua com o mesmo nome. */
+function migrarDentro_(pai, st, prof) {
+  if (prof > COPIA_PROFUNDIDADE) return;
+  const subs = [];
+  const it = pai.getFolders();
+  while (it.hasNext()) subs.push(it.next());
+  for (const s of subs) {
+    if (st.parou || Date.now() - st.t0 > COPIA_MAX_MS) { st.parou = true; return; }
+    const nome = s.getName();
+    try {
+      if (nome.indexOf(ANTIGA_PREFIX) === 0) {
+        // sobrou de uma rodada que não terminou: termina de esvaziar
+        esvaziar_(s, minhaSubpasta_(pai, nome.slice(ANTIGA_PREFIX.length), st), st, prof);
+        if (!st.parou) tirarPastaAntiga_(pai, s, st);
+      } else if (ehMinha_(s, st)) {
+        migrarDentro_(s, st, prof + 1); // pasta sua: confere as de dentro
+      } else {
+        st.pastas++;
+        st.log.push('Trocando a pasta "' + nome + '"');
+        try { s.setName(ANTIGA_PREFIX + nome); } catch (e) { /* sem permissão pra renomear: segue */ }
+        esvaziar_(s, minhaSubpasta_(pai, nome, st), st, prof);
+        if (!st.parou) tirarPastaAntiga_(pai, s, st);
+      }
+    } catch (e) {
+      if (/auth\/drive|permiss/i.test(e.message)) throw new Error('O script não tem permissão para mexer no seu Drive. Confira o appsscript.json e autorize de novo.');
+      st.erros++;
+      st.log.push('Erro na pasta "' + nome + '": ' + e.message);
+    }
+  }
+}
+
+/** Sua subpasta com esse nome dentro de "pai" (cria se não existir). */
+function minhaSubpasta_(pai, nome, st) {
+  const it = pai.getFoldersByName(nome);
+  while (it.hasNext()) { const f = it.next(); if (ehMinha_(f, st)) return f; }
+  return pai.createFolder(nome);
+}
+
+/** Passa tudo de "velha" pra "nova": arquivo seu é movido, arquivo de outra conta é copiado. */
+function esvaziar_(velha, nova, st, prof) {
+  const files = velha.getFiles();
+  while (files.hasNext()) {
+    if (Date.now() - st.t0 > COPIA_MAX_MS) { st.parou = true; return; }
+    const f = files.next();
+    const nome = f.getName();
+    if (nome.indexOf(COPIADO_PREFIX) === 0) continue;
+    try {
+      if (ehMinha_(f, st)) {
+        f.moveTo(nova);
+        st.movidos++;
+      } else {
+        const tam = f.getSize();
+        if (!temCopiaMinha_(nova, nome, tam, st)) {
+          if (st.livre !== null && tam > st.livre) { st.log.push('Sem espaço no seu Drive: ' + nome); continue; }
+          f.makeCopy(nome, nova);
+          st.meus[nova.getId()][nome + '|' + tam] = 1;
+          st.copiados++;
+          if (st.livre !== null) st.livre -= tam;
+        }
+        tirarOriginal_(f, velha, st);
+      }
+    } catch (e) {
+      if (/auth\/drive|permiss/i.test(e.message)) throw new Error('O script não tem permissão para mexer no seu Drive. Confira o appsscript.json e autorize de novo.');
+      st.erros++;
+      if (st.log.length < 200) st.log.push('Erro em ' + nome + ': ' + e.message);
+    }
+  }
+  const subs = [];
+  const it = velha.getFolders();
+  while (it.hasNext()) subs.push(it.next());
+  for (const s of subs) {
+    if (st.parou) return;
+    if (ehMinha_(s, st)) {
+      // subpasta sua dentro da pasta dele: muda de lugar inteira e confere o que tem dentro
+      s.moveTo(nova);
+      st.movidos++;
+      migrarDentro_(s, st, prof + 2);
+      continue;
+    }
+    const nomeSub = s.getName().replace(ANTIGA_PREFIX, '');
+    try { s.setName(ANTIGA_PREFIX + nomeSub); } catch (e) { /* segue */ }
+    esvaziar_(s, minhaSubpasta_(nova, nomeSub, st), st, prof + 1);
+    if (!st.parou) tirarPastaAntiga_(velha, s, st);
+  }
+}
+
+/** Tira a pasta antiga (já vazia) de onde ela está. */
+function tirarPastaAntiga_(pai, velha, st) {
+  if (velha.getFiles().hasNext() || velha.getFolders().hasNext()) {
+    st.log.push('  A pasta antiga "' + velha.getName() + '" ainda tem arquivo que não deu pra tirar; o site ignora ela.');
+    return;
+  }
+  try { pai.removeFolder(velha); return; } catch (e) { /* tenta o próximo jeito */ }
+  try { velha.setTrashed(true); return; } catch (e) { /* é de outra conta */ }
+  st.log.push('  Não deu pra tirar a pasta vazia "' + velha.getName() + '" (é de outra conta). O site ignora; o dono pode apagar.');
 }
 
 // ======================= NOMES DOS JOGOS DE ARCADE =======================

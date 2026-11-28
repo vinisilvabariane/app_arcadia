@@ -213,21 +213,30 @@ export function hasCover(g: Game): boolean {
    - pergunta até 50 títulos num pedido só (com as variações de cada nome), sem busca livre;
    - espaça os pedidos e, se for bloqueado, espera 10 minutos sem marcar nada como "sem capa";
    - guarda no navegador: capa achada fica pra sempre; "não achou" vale 7 dias. */
-const WIKI_KEY = 'arc-wikicapa-v1';
+const WIKI_KEY = 'arc-wikicapa-v2'; // v2: capa do remake em console novo (Link's Awakening 2019 no Switch)
 const WIKI_MISS_TTL = 7 * 864e5;
 type WikiMem = Record<string, { u: string; t: number }>;
 let wikiMem: WikiMem | null = null;
 const wm = () => (wikiMem ??= storage.get<WikiMem>(WIKI_KEY, {}));
-const wikiPending = new Set<string>();
+/** chave -> título e ano mínimo do console (0 = qualquer) */
+const wikiPending = new Map<string, { t: string; year: number }>();
 let wikiTimer: ReturnType<typeof setTimeout> | undefined;
 let wikiBusy = false;
 let wikiBlockedUntil = 0;
 
 const ARCADE_SYS = new Set(['MAME', 'FBNeo - Arcade Games']);
+/* Ano em que cada console novo saiu. Num console desses, um jogo com nome de clássico
+   ("Link's Awakening" no Switch) é o remake: procura o artigo lançado a partir desse ano. */
+const CONSOLE_YEAR: Record<string, number> = { Switch: 2017, NS2: 2025, PS4: 2013, PS5: 2020, 'Wii U': 2012, X360: 2005, PS3: 2006, '3DS': 2011, Vita: 2011 };
+const consoleYear = (g: Game) => CONSOLE_YEAR[g.short] || 0;
 /** Título limpo usado na Wikipédia; null = esse arquivo não deve ganhar capa de lá. */
 function wikiTitle(g: Game): string | null {
   if (g.folder || (g.sys && ARCADE_SYS.has(g.sys)) || /^(dlc|updates?|bios|patch)/i.test(g.path[0] || '')) return null;
   let t = g.title.replace(/[_]+/g, ' ').replace(/\[.*$/, '');
+  // Recomps e arquivos com nome de código ("CUSA03173"): o nome do jogo é o da pasta onde ele está
+  const folder = g.path[g.path.length - 1];
+  if (folder && (/^recomp/i.test(g.consoleName.trim()) || /^[A-Z]{4}\d{5}$/.test(t.trim()))) t = folder;
+  t = t.replace(/[-_\s]+(windows|win64|win32|pc|linux|port|recomp)\b/gi, ' ');
   if (!/\s/.test(t.trim())) t = t.replace(/-+/g, ' '); // "team-sonic-racing-base-nsp"
   t = stripJunk(t)
     .replace(/\s+-\s+/g, ' ')
@@ -236,19 +245,26 @@ function wikiTitle(g: Game): string | null {
     .trim();
   return t.length >= 3 ? t : null;
 }
-function wikiKnown(g: Game): string | null {
+/** chave na memória: o mesmo nome em console novo e antigo tem capa diferente */
+function wikiKey(g: Game): string | null {
   const t = wikiTitle(g);
-  const e = t ? wm()[t] : undefined;
+  if (!t) return null;
+  const y = consoleYear(g);
+  return y ? t + '@' + y : t;
+}
+function wikiKnown(g: Game): string | null {
+  const k = wikiKey(g);
+  const e = k ? wm()[k] : undefined;
   return e?.u || null;
 }
 /** URL da capa na Wikipédia, null (não tem) ou undefined (ainda vai perguntar). */
 function wikiCover(g: Game): string | null | undefined {
-  const t = wikiTitle(g);
-  if (!t) return null;
-  const e = wm()[t];
+  const k = wikiKey(g);
+  if (!k) return null;
+  const e = wm()[k];
   if (e && (e.u || Date.now() - e.t < WIKI_MISS_TTL)) return e.u || null;
-  if (!wikiPending.has(t)) {
-    wikiPending.add(t);
+  if (!wikiPending.has(k)) {
+    wikiPending.set(k, { t: wikiTitle(g)!, year: consoleYear(g) });
     wikiTimer ??= setTimeout(runWiki, 400);
   }
   return undefined;
@@ -290,6 +306,32 @@ interface WikiPage {
 // "2017 video game", "2017 puzzle-solving horror game"... mas não franquia, série ou lista
 const IS_GAME = /\bgame\b|video ?game|compilation|remaster|remake|expansion pack/i;
 const NOT_GAME = /franchise|series|media|list/i;
+const pageYear = (p: WikiPage) => Number((/\b(19|20)\d{2}\b/.exec(p.description || '') || [])[0] || 0);
+const isGamePage = (p: WikiPage) => !!p.thumbnail && IS_GAME.test(p.description || '') && !NOT_GAME.test(p.description || '') && !/^list of/i.test(p.title);
+
+/** Pergunta uma lista de títulos de uma vez; devolve, pra cada título pedido, os artigos de jogo achados. */
+async function askWiki(names: string[]): Promise<Map<string, WikiPage[]>> {
+  const url =
+    'https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1' +
+    '&prop=pageimages|description&piprop=thumbnail&pithumbsize=500&pilicense=any&titles=' +
+    encodeURIComponent(names.join('|'));
+  const r = await fetch(url, { headers: { 'Api-User-Agent': 'Arcadia/2 (catalogo pessoal)' } });
+  const txt = await r.text();
+  if (!r.ok || !txt.startsWith('{')) throw new Error('bloqueado');
+  const j = JSON.parse(txt);
+  // de volta ao nome pedido: vários pedidos podem cair no mesmo artigo
+  // ("Pokémon Scarlet" e "Pokémon Violet" -> "Pokémon Scarlet and Violet")
+  const from: Record<string, string[]> = {};
+  const add = (to: string, list: string[]) => (from[to] = (from[to] || []).concat(list));
+  (j.query?.normalized || []).forEach((n: { from: string; to: string }) => add(n.to, [n.from]));
+  (j.query?.redirects || []).forEach((n: { from: string; to: string }) => add(n.to, from[n.from] || [n.from]));
+  const out = new Map<string, WikiPage[]>();
+  for (const p of Object.values<WikiPage>(j.query?.pages || {})) {
+    if (!isGamePage(p)) continue;
+    [p.title, ...(from[p.title] || [])].forEach((asked) => out.set(asked, [...(out.get(asked) || []), p]));
+  }
+  return out;
+}
 
 async function runWiki(): Promise<void> {
   wikiTimer = undefined;
@@ -300,43 +342,53 @@ async function runWiki(): Promise<void> {
   }
   wikiBusy = true;
   // monta um pedido com até 50 nomes (cada título leva suas variações)
-  const ask = new Map<string, string>();
-  const titles: string[] = [];
-  for (const t of wikiPending) {
+  const ask = new Map<string, string>(); // nome pedido -> chave
+  const keys: string[] = [];
+  for (const [k, { t }] of wikiPending) {
     const v = wikiVariants(t);
-    if (ask.size + v.length > 50 && titles.length) break;
-    v.forEach((x) => !ask.has(x) && ask.set(x, t));
-    titles.push(t);
+    if (ask.size + v.length > 50 && keys.length) break;
+    v.forEach((x) => !ask.has(x) && ask.set(x, k));
+    keys.push(k);
   }
   let ok = false;
   try {
-    const url =
-      'https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1' +
-      '&prop=pageimages|description&piprop=thumbnail&pithumbsize=500&pilicense=any&titles=' +
-      encodeURIComponent([...ask.keys()].join('|'));
-    const r = await fetch(url, { headers: { 'Api-User-Agent': 'Arcadia/2 (catalogo pessoal)' } });
-    const txt = await r.text();
-    if (!r.ok || !txt.startsWith('{')) throw new Error('bloqueado');
-    const j = JSON.parse(txt);
-    // de volta ao nome pedido: vários pedidos podem cair no mesmo artigo
-    // ("Pokémon Scarlet" e "Pokémon Violet" -> "Pokémon Scarlet and Violet")
-    const from: Record<string, string[]> = {};
-    const add = (to: string, names: string[]) => (from[to] = (from[to] || []).concat(names));
-    (j.query?.normalized || []).forEach((n: { from: string; to: string }) => add(n.to, [n.from]));
-    (j.query?.redirects || []).forEach((n: { from: string; to: string }) => add(n.to, from[n.from] || [n.from]));
+    const got = await askWiki([...ask.keys()]);
+    // por chave, os artigos achados (a ordem das variações: a mais parecida com o nome vem antes)
+    const cands: Record<string, WikiPage[]> = {};
+    for (const [name, k] of ask) {
+      const pages = got.get(name);
+      if (pages) cands[k] = [...(cands[k] || []), ...pages];
+    }
     const found: Record<string, string> = {};
-    for (const p of Object.values<WikiPage>(j.query?.pages || {})) {
-      if (!p.thumbnail || !IS_GAME.test(p.description || '') || NOT_GAME.test(p.description || '') || /^list of/i.test(p.title)) continue;
-      [p.title, ...(from[p.title] || [])].forEach((asked) => {
-        const orig = ask.get(asked);
-        if (orig && !found[orig]) found[orig] = p.thumbnail!.source;
-      });
+    const upgrade: { k: string; title: string; year: number }[] = [];
+    for (const k of keys) {
+      const list = cands[k];
+      if (!list?.length) continue;
+      const { year } = wikiPending.get(k)!;
+      const pick = (year && list.find((p) => pageYear(p) >= year)) || list[0];
+      found[k] = pick.thumbnail!.source;
+      // console novo e o artigo é de um jogo mais velho: procura o remake ("... (2019 video game)")
+      if (year && pageYear(pick) && pageYear(pick) < year) upgrade.push({ k, title: pick.title.replace(/\s*\([^)]*\)$/, ''), year });
+    }
+    // remakes: "Título (AAAA video game)" pra cada ano desde o lançamento do console
+    const thisYear = new Date().getFullYear();
+    for (let i = 0; i < upgrade.length; ) {
+      const names = new Map<string, string>();
+      for (; i < upgrade.length && names.size < 40; i++) {
+        for (let y = upgrade[i].year; y <= thisYear; y++) names.set(upgrade[i].title + ' (' + y + ' video game)', upgrade[i].k);
+      }
+      await new Promise((res) => setTimeout(res, 800));
+      const more = await askWiki([...names.keys()]);
+      for (const [name, k] of names) {
+        const pages = more.get(name);
+        if (pages?.[0]) found[k] = pages[0].thumbnail!.source;
+      }
     }
     const mem = wm();
     const now = Date.now();
-    titles.forEach((t) => {
-      mem[t] = { u: found[t] || '', t: now };
-      wikiPending.delete(t);
+    keys.forEach((k) => {
+      mem[k] = { u: found[k] || '', t: now };
+      wikiPending.delete(k);
     });
     storage.set(WIKI_KEY, mem);
     ok = true;

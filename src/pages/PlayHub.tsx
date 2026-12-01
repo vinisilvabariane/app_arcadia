@@ -4,7 +4,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { GameGrid } from '../components/GameGrid';
 import { GameRail } from '../components/Rail';
 import { Tile, tileGrid, TileSkeletons } from '../components/Tile';
-import { Chip, ChipStrip, EmptyBox, PageHero, PtFlag, SectionHead, SortTabs, btnSoft } from '../components/ui';
+import { ChipStrip, ConsoleChip, EmptyBox, PageHero, PtFlag, SectionHead, SortTabs, btnSoft } from '../components/ui';
 import { HOME_TINT } from '../data/consoles';
 import { PLAY_CORES } from '../data/play';
 import { fmtNum, plural } from '../lib/format';
@@ -88,9 +88,7 @@ export function PlayHub() {
 
         <ChipStrip label="Trocar de console" centerOn={current.id}>
           {consoles.map((c) => (
-            <Chip key={c.id} on={c.id === current.id} color={c.info.color} count={c.games ? fmtNum(games.get(c.id)?.length || 0) : null} onClick={() => open(c.id)}>
-              {c.name.trim()}
-            </Chip>
+            <ConsoleChip key={c.id} console={c} on={c.id === current.id} count={c.games ? fmtNum(games.get(c.id)?.length || 0) : null} onClick={() => open(c.id)} />
           ))}
         </ChipStrip>
 

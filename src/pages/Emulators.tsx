@@ -1,6 +1,6 @@
 import { ArrowUpRight } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
-import { Chip, ChipStrip, cvar, EmptyBox, PageHero } from '../components/ui';
+import { Chip, ChipStrip, ConsoleChip, cvar, EmptyBox, PageHero } from '../components/ui';
 import { HOME_TINT } from '../data/consoles';
 import { EMULATORS, emusFor } from '../data/emulators';
 import { useTint } from '../lib/useTint';
@@ -66,9 +66,7 @@ export function Emulators() {
         {consoles
           .filter((c) => emusFor(c.info.short).length)
           .map((c) => (
-            <Chip key={c.id} on={f?.id === c.id} color={c.info.color} onClick={() => setFilter(c.id)}>
-              {c.name}
-            </Chip>
+            <ConsoleChip key={c.id} console={c} on={f?.id === c.id} onClick={() => setFilter(c.id)} />
           ))}
       </ChipStrip>
       <section className="gutter mt-3">

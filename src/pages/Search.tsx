@@ -2,7 +2,7 @@ import { X } from 'lucide-react';
 import { useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { GameGrid } from '../components/GameGrid';
-import { Chip, ChipStrip, EmptyBox, SortTabs } from '../components/ui';
+import { Chip, ChipStrip, ConsoleChip, EmptyBox, SortTabs } from '../components/ui';
 import { HOME_TINT } from '../data/consoles';
 import { FRANCHISES } from '../data/franchises';
 import { fmtNum, plural } from '../lib/format';
@@ -87,9 +87,7 @@ export function SearchPage() {
           const n = counts[c.id] || 0;
           if (!n && !on) return null;
           return (
-            <Chip key={c.id} on={on} color={c.info.color} count={fmtNum(n)} onClick={() => toggle(c.id)}>
-              {c.name}
-            </Chip>
+            <ConsoleChip key={c.id} console={c} on={on} count={fmtNum(n)} onClick={() => toggle(c.id)} />
           );
         })}
       </ChipStrip>

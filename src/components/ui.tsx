@@ -1,6 +1,6 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { useUi } from '../store/ui';
-import type { SortKey } from '../types';
+import type { GameConsole, SortKey } from '../types';
 
 /* Peças pequenas reaproveitadas pelas páginas. */
 
@@ -89,6 +89,29 @@ export function Chip({ on, color, count, children, ...rest }: { on?: boolean; co
   );
 }
 
+/** Chip de console: sigla curta (SNES, PS1, NS2) em vez do nome da pasta, que era longo e todo em
+    maiúsculas. Ligado, ganha a cor do console. O nome completo fica no título (passar o mouse). */
+export function ConsoleChip({ console: c, on, count, onClick }: { console: GameConsole; on?: boolean; count?: number | string | null; onClick: () => void }) {
+  return (
+    <button
+      aria-pressed={!!on}
+      title={c.name.trim()}
+      aria-label={c.name.trim()}
+      onClick={onClick}
+      style={cvar(c.info.color)}
+      className={
+        'inline-flex h-9 shrink-0 items-center gap-2 rounded-lg pr-3 pl-2 text-[13px] whitespace-nowrap ring-1 transition ' +
+        (on ? 'bg-(--c) text-white ring-(--c) shadow-[0_6px_20px_-8px_var(--c)]' : 'bg-ink-2 text-fg/90 ring-line hover:bg-ink-3 hover:text-fg')
+      }
+    >
+      <span className={'h-4 w-1 rounded-full ' + (on ? 'bg-white/80' : 'bg-(--c)')} />
+      <span className="font-display font-extrabold tracking-wide">{c.info.short}</span>
+      {c.ptbr && <span className={'rounded px-1 text-[9px] leading-[14px] font-bold ' + (on ? 'bg-white/25 text-white' : 'bg-emerald-500/90 text-black')}>PT</span>}
+      {count != null && <span className={'font-mono text-[11px] ' + (on ? 'text-white/70' : 'text-muted')}>{count}</span>}
+    </button>
+  );
+}
+
 /** Faixa de chips que rola de lado. */
 export function ChipStrip({ label, centerOn, children }: { label: string; centerOn?: string; children: ReactNode }) {
   const nav = useRef<HTMLElement>(null);
@@ -96,10 +119,16 @@ export function ChipStrip({ label, centerOn, children }: { label: string; center
   useEffect(() => {
     const el = nav.current;
     const on = el?.querySelector<HTMLElement>('[aria-pressed="true"]');
-    if (el && on) el.scrollLeft = on.offsetLeft - el.clientWidth / 2 + on.offsetWidth / 2;
+    // mede pela tela (offsetLeft dependia de qual elemento era o "pai" posicionado e errava a conta)
+    if (el && on) el.scrollLeft += on.getBoundingClientRect().left - el.getBoundingClientRect().left - (el.clientWidth - on.offsetWidth) / 2;
   }, [centerOn]);
   return (
-    <nav ref={nav} aria-label={label} className="no-scrollbar gutter relative flex gap-2 overflow-x-auto py-3">
+    <nav
+      ref={nav}
+      aria-label={label}
+      // esmaece as pontas: dá pra ver que a faixa continua pro lado
+      className="no-scrollbar gutter relative flex gap-2 overflow-x-auto py-3 [mask-image:linear-gradient(to_right,transparent,#000_16px,#000_calc(100%-48px),transparent)]"
+    >
       {children}
     </nav>
   );

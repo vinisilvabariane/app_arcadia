@@ -128,8 +128,8 @@ export function ConsolePicker({ consoles, selected, onPick, multi, all, counts, 
   const next = at >= 0 && at < order.length - 1 ? order[at + 1] : undefined;
 
   return (
-    // aberto, fica acima da barra de abas do celular (z-30)
-    <div ref={box} className={'gutter relative flex items-center gap-2 py-3 ' + (open ? 'z-50' : 'z-30')}>
+    // fechado, rola por baixo da barra do topo (z-30); aberto, fica acima das barras
+    <div ref={box} className={'gutter relative flex items-center gap-2 py-3 ' + (open ? 'z-50' : 'z-10')}>
       <button
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}

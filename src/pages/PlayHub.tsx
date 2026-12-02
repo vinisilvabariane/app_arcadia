@@ -79,7 +79,7 @@ export function PlayHub() {
           </button>
           <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
             <h1 className="display text-[clamp(34px,6vw,64px)]">{current.name.trim()}</h1>
-            {core.experimental && <span className="rounded bg-amber-400/15 px-2 py-1 text-[11px] font-bold tracking-wide text-amber-200 uppercase">Experimental</span>}
+            {core.experimental && <span className="rounded bg-amber-300 px-2 py-1 text-[11px] font-bold tracking-wide text-amber-800 uppercase">Experimental</span>}
           </div>
           <p className="mt-2 text-sm text-muted">
             {current.games ? plural(list.length, 'jogo roda no navegador', 'jogos rodam no navegador') : 'Carregando os jogos…'} · clique na capa pra jogar

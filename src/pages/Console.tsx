@@ -4,10 +4,10 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { FavButton } from '../components/FavButton';
 import { GameGrid } from '../components/GameGrid';
 import { PlayButton } from '../components/PlayButton';
-import { Poster, useBlurBg } from '../components/Poster';
+import { Poster } from '../components/Poster';
 import { GameRail } from '../components/Rail';
 import { Tile, tileGrid } from '../components/Tile';
-import { btnPlay, btnSoft, EmptyBox, Eyebrow, PageHero, SectionHead, SortTabs, Tag } from '../components/ui';
+import { btnPlay, btnSoft, EmptyBox, PageHero, SectionHead, SortTabs, Tag } from '../components/ui';
 import { ConsolePicker } from '../components/ConsolePicker';
 import { HOME_TINT, isPtBr } from '../data/consoles';
 import { emusFor } from '../data/emulators';
@@ -35,22 +35,20 @@ export function EmuHint({ console: c }: { console: GameConsole }) {
 
 /** Destaque grande no topo da página do console. */
 function Billboard({ game: g, console: c, onShuffle, head }: { game: Game; console: GameConsole; onShuffle: () => void; head?: ReactNode }) {
-  const bg = useBlurBg(g);
   const openGame = useUi((s) => s.openGame);
   return (
     // o seletor (head) fica dentro, sobre o mesmo fundo; o recorte fica só no fundo pro painel dele não ser cortado
-    <section className="relative">
+    <section className="relative border-b-4 border-fg">
       <div aria-hidden className="absolute inset-0 overflow-hidden">
-        <div className="absolute inset-0 bg-cover bg-center opacity-40" style={bg ? { backgroundImage: `url('${bg}')` } : { background: c.info.color }} />
-        <div className="absolute inset-0 bg-linear-to-b from-ink/60 via-transparent to-ink" />
+        <div className="absolute inset-0" style={{ background: `color-mix(in srgb, ${c.info.color} 16%, white)` }} />
       </div>
       {head}
       <div key={g.key} className="gutter relative flex animate-rise flex-col gap-6 pt-3 pb-8 sm:flex-row sm:items-center sm:gap-9 sm:pt-4 sm:pb-12">
         <div className="w-36 shrink-0 sm:w-52">
-          <Poster game={g} w={480} className="rounded-xl shadow-2xl shadow-black/70 ring-1 ring-white/15" />
+          <Poster game={g} w={480} className="-rotate-2 shadow-[6px_6px_0_#111]" />
         </div>
         <div className="min-w-0">
-          <Eyebrow>{c.name} · em destaque</Eyebrow>
+          <span className="sticker text-sm">Destaque de {c.name.trim()}</span>
           <h2 className="display mt-2 line-clamp-3 text-[clamp(34px,5.5vw,68px)]">{g.title}</h2>
           <div className="mt-3 flex flex-wrap items-center gap-1.5">
             {g.tags.map((t, i) => (

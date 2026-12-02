@@ -115,7 +115,7 @@ export function CachePage() {
             </span>
             <span>{pct}%</span>
           </div>
-          <div role="progressbar" aria-label="Espaço usado pelo cache de ROMs" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} className="mt-2 h-2 overflow-hidden rounded-full bg-white/10">
+          <div role="progressbar" aria-label="Espaço usado pelo cache de ROMs" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} className="mt-2 h-2 overflow-hidden rounded-full bg-ink-3">
             <div className="h-full rounded-full bg-tint-hi" style={{ width: pct + '%' }} />
           </div>
 
@@ -154,7 +154,7 @@ export function CachePage() {
                     onClick={() => removeRom(r.id).then(refresh)}
                     aria-label={'Tirar ' + r.name + ' do cache'}
                     title="Tirar do cache"
-                    className="grid size-9 shrink-0 place-items-center rounded-lg text-muted transition hover:bg-white/10 hover:text-fg"
+                    className="grid size-9 shrink-0 place-items-center rounded-lg text-muted transition hover:bg-ink-3 hover:text-fg"
                   >
                     <X size={17} strokeWidth={2.4} />
                   </button>
@@ -174,7 +174,7 @@ export function CachePage() {
 
       <section className="gutter mt-12 max-w-4xl">
         <SectionHead title="Saves" note={plural(saves.length, 'save', 'saves') + (savesSize ? ' · ' + fmtSize(savesSize) : '')} />
-        <div className="rounded-lg bg-amber-400/10 px-3 py-2.5 text-[13px] text-amber-200 ring-1 ring-amber-400/25">Saves ficam só neste navegador. Exporte de vez em quando pra não perder.</div>
+        <div className="rounded-lg bg-amber-400/10 px-3 py-2.5 text-[13px] text-amber-800 ring-1 ring-amber-400/25">Saves ficam só neste navegador. Exporte de vez em quando pra não perder.</div>
         <div className="mt-4 flex flex-wrap gap-2">
           <button className={btnPlay} onClick={doExport}>
             <Download size={18} strokeWidth={2.6} />

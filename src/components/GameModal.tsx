@@ -57,7 +57,7 @@ export function GameModal() {
           <div aria-hidden className="absolute inset-0 bg-cover bg-center opacity-45" style={bg ? { backgroundImage: `url('${bg}')` } : { background: g.color }} />
           <div aria-hidden className="absolute inset-0 bg-linear-to-b from-ink-2/30 to-ink-2" />
           <div className="relative mx-auto w-40 shrink-0 sm:mx-0 sm:w-52">
-            <Poster game={g} w={480} badge className="shadow-2xl shadow-black/60" />
+            <Poster game={g} w={480} badge className="shadow-[6px_6px_0_#111]" />
           </div>
           <div className="relative min-w-0 flex-1">
             <div className="text-sm font-semibold" style={{ color: `color-mix(in srgb, ${g.color} 55%, white)` }}>
@@ -112,7 +112,7 @@ export function GameModal() {
           </div>
           <div className="rounded-lg bg-ink px-3 py-2.5 font-mono text-xs break-all text-muted ring-1 ring-line">{g.file}</div>
           {g.size > 100 * 1024 * 1024 && (
-            <div className="rounded-lg bg-amber-400/10 px-3 py-2.5 text-[13px] text-amber-200 ring-1 ring-amber-400/25">
+            <div className="rounded-lg bg-amber-400/10 px-3 py-2.5 text-[13px] text-amber-800 ring-1 ring-amber-400/25">
               Arquivo grande: o Google vai avisar que não consegue verificar vírus. Clique em “Fazer o download assim mesmo”.
             </div>
           )}

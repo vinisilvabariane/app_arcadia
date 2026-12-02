@@ -146,7 +146,7 @@ export function ConsolePicker({ consoles, selected, onPick, multi, all, counts, 
             <span className="min-w-0">
               <span className="block truncate text-sm leading-tight font-bold text-fg">
                 {nameOf(one)}
-                {one.ptbr && <span className="ml-1.5 align-middle text-[10px] font-bold text-emerald-400">PT-BR</span>}
+                {one.ptbr && <span className="ml-1.5 align-middle text-[10px] font-bold text-emerald-700">PT-BR</span>}
               </span>
               <span className="block font-mono text-[11px] text-muted">{count(one) != null ? fmtNum(count(one)!) + ' jogos' : 'carregando…'}</span>
             </span>
@@ -213,7 +213,7 @@ export function ConsolePicker({ consoles, selected, onPick, multi, all, counts, 
               {all && !multi && !q && (
                 <button
                   onClick={() => (all.onPick(), setOpen(false))}
-                  className={'mb-3 flex h-11 w-full items-center gap-2 rounded-lg px-3 text-sm font-bold ring-1 transition ' + (selected.length ? 'ring-line hover:bg-ink-3' : 'bg-white/8 ring-fg/40')}
+                  className={'mb-3 flex h-11 w-full items-center gap-2 rounded-lg px-3 text-sm font-bold ring-1 transition ' + (selected.length ? 'ring-line hover:bg-ink-3' : 'bg-ink-3 ring-fg/40')}
                 >
                   {all.label}
                   {!selected.length && <Check size={16} strokeWidth={3} className="ml-auto" />}
@@ -245,7 +245,7 @@ export function ConsolePicker({ consoles, selected, onPick, multi, all, counts, 
                             <span className="block truncate text-[13px] leading-tight font-semibold text-fg">{nameOf(c)}</span>
                             <span className="flex items-center gap-1.5 font-mono text-[11px] text-muted">
                               {n != null ? fmtNum(n) : '…'}
-                              {c.ptbr && <span className="font-sans text-[10px] font-bold text-emerald-400">PT-BR</span>}
+                              {c.ptbr && <span className="font-sans text-[10px] font-bold text-emerald-700">PT-BR</span>}
                             </span>
                           </span>
                           {on && <Check size={16} strokeWidth={3} className="shrink-0 text-fg" />}

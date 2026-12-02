@@ -5,13 +5,13 @@ import type { SortKey } from '../types';
 /* Peças pequenas reaproveitadas pelas páginas. */
 
 const btnBase =
-  'inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-md px-4 text-sm font-bold whitespace-nowrap shadow-[0_3px_0_rgb(0_0_0/.5)] transition active:translate-y-[2px] active:shadow-[0_1px_0_rgb(0_0_0/.5)] disabled:opacity-40 disabled:pointer-events-none';
+  'inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-md px-4 text-sm font-bold whitespace-nowrap border-2 border-fg shadow-[3px_3px_0_#111] transition active:translate-x-[2px] active:translate-y-[2px] active:shadow-none disabled:opacity-40 disabled:pointer-events-none';
 /** botão principal (Baixar) */
-export const btnPlay = btnBase + ' bg-fg text-ink hover:bg-white';
+export const btnPlay = btnBase + ' bg-fg text-ink hover:bg-[#333]';
 /** botão "Jogar": na cor da página, pra não brigar com o Baixar */
-export const btnGo = btnBase + ' bg-tint-hi text-ink hover:brightness-110';
+export const btnGo = btnBase + ' bg-tag text-white hover:brightness-110';
 /** botão secundário */
-export const btnSoft = btnBase + ' bg-white/12 text-fg hover:bg-white/20';
+export const btnSoft = btnBase + ' bg-ink text-fg hover:bg-ink-2';
 
 /** variável CSS --c num style (o TypeScript não conhece variáveis soltas) */
 export const cvar = (color: string, extra?: CSSProperties) => ({ '--c': color, ...extra }) as CSSProperties;
@@ -25,9 +25,9 @@ export function PageHero({ eyebrow, title, tag, children }: { eyebrow?: string; 
   return (
     <section className="gutter max-w-4xl animate-rise pt-10 pb-2 sm:pt-14">
       {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-      <h1 className="display mt-2 mb-4 text-[clamp(44px,7vw,92px)]">
+      <h1 className="display mt-2 mb-4 text-[clamp(52px,9vw,124px)]">
         {title}
-        {tag && <span className="sticker ml-4 -translate-y-[.8em] align-middle text-[clamp(14px,1.6vw,19px)]">{tag}</span>}
+        {tag && <span className="sticker ml-4 -translate-y-[.8em] skew-x-6 align-middle text-[clamp(13px,1.4vw,17px)]">{tag}</span>}
       </h1>
       {children && <p className="max-w-[60ch] text-base leading-relaxed text-muted [&_b]:font-semibold [&_b]:text-fg">{children}</p>}
     </section>
@@ -47,13 +47,13 @@ export function SectionHead({ title, note, children }: { title?: string; note?: 
 /** Grupo de botões "um ligado por vez" (ordenação). */
 export function Segmented<T extends string>({ value, onChange, options, label }: { value: T; onChange: (v: T) => void; options: [T, string][]; label: string }) {
   return (
-    <div role="group" aria-label={label} className="inline-flex rounded-lg bg-ink-2 p-1 ring-1 ring-line">
+    <div role="group" aria-label={label} className="inline-flex rounded-md border-2 border-fg bg-ink p-0.5">
       {options.map(([v, text]) => (
         <button
           key={v}
           aria-pressed={value === v}
           onClick={() => onChange(v)}
-          className={'rounded-md px-3 py-1.5 text-[13px] font-semibold transition ' + (value === v ? 'bg-ink-3 text-fg shadow' : 'text-muted hover:text-fg')}
+          className={'rounded-md px-3 py-1.5 text-[13px] font-semibold transition ' + (value === v ? 'bg-fg text-ink' : 'text-muted hover:text-fg')}
         >
           {text}
         </button>
@@ -74,11 +74,11 @@ export function SortTabs() {
 }
 
 export function EmptyBox({ children }: { children: ReactNode }) {
-  return <div className="rounded-xl border border-dashed border-line px-6 py-12 text-center text-muted [&_b]:text-fg">{children}</div>;
+  return <div className="rounded-md border-2 border-dashed border-fg/40 px-6 py-12 text-center text-muted [&_b]:text-fg">{children}</div>;
 }
 
 export function Tag({ children }: { children: ReactNode }) {
-  return <span className="rounded bg-white/10 px-2 py-0.5 text-xs font-medium text-fg/85">{children}</span>;
+  return <span className="rounded-sm border border-fg/30 px-2 py-0.5 text-xs font-semibold text-fg">{children}</span>;
 }
 
 export function PtFlag({ className = '' }: { className?: string }) {

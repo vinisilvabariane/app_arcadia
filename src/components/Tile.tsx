@@ -24,8 +24,8 @@ export function Tile({ to, color, covers = [], title, subtitle, count, corner, f
   return (
     <Link
       to={to}
-      style={cvar(color, { background: 'color-mix(in srgb, var(--c) 78%, #15130f)' })}
-      className="group relative flex h-44 flex-col justify-end overflow-hidden rounded-lg p-4 ring-inset transition hover:ring-2 hover:ring-fg sm:h-48"
+      style={cvar(color, { background: 'color-mix(in srgb, var(--c) 78%, #111111)' })}
+      className="group relative flex h-44 flex-col justify-end overflow-hidden border-[3px] border-fg p-4 shadow-[5px_5px_0_#111] transition hover:-translate-y-0.5 hover:shadow-[7px_7px_0_#111] sm:h-48"
     >
       {covers.length > 0 && (
         <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 w-1/2 transition duration-300 group-hover:scale-105">
@@ -40,7 +40,7 @@ export function Tile({ to, color, covers = [], title, subtitle, count, corner, f
       {corner && <div className="absolute top-3 left-3 text-white/90">{corner}</div>}
       <div className="relative max-w-[58%]">
         {/* nomes compridos (franquias, pastas) usam letra menor pra não invadir as capas */}
-        <div className={'display line-clamp-3 break-words text-white [text-shadow:0_2px_8px_rgb(0_0_0/.55)] ' + (title.length > 8 ? "text-[22px] leading-none [font-variation-settings:'wdth'_88]" : 'text-[clamp(28px,3.2vw,38px)]')}>{title}</div>
+        <div className={'display line-clamp-3 break-words text-white [text-shadow:0_2px_8px_rgb(0_0_0/.55)] ' + (title.length > 8 ? "text-[22px] leading-none " : 'text-[clamp(28px,3.2vw,38px)]')}>{title}</div>
         {subtitle && <div className="mt-1 truncate text-[13px] font-semibold text-white/85">{subtitle}</div>}
         {count && <div className="mt-0.5 font-mono text-[11px] text-white/70">{count}</div>}
         {footer}
@@ -55,7 +55,7 @@ export function TileSkeletons({ n = 8 }: { n?: number }) {
   return (
     <>
       {Array.from({ length: n }, (_, i) => (
-        <div key={i} className="h-44 animate-pulse rounded-lg bg-ink-3 sm:h-48" />
+        <div key={i} className="h-44 animate-pulse border-[3px] border-fg/20 bg-ink-3 sm:h-48" />
       ))}
     </>
   );

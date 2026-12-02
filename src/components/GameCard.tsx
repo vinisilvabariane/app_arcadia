@@ -20,10 +20,10 @@ export const GameCard = memo(function GameCard({ game: g, bare, play, className 
         <Link
           to={playPath(g)}
           aria-label={`Jogar ${g.title}, ${g.consoleName}`}
-          className="relative block w-full rounded-[3px] ring-1 ring-white/5 transition-transform duration-200 group-hover:-translate-y-2 group-hover:ring-2 group-hover:ring-fg"
+          className="relative block w-full transition-transform duration-200 group-hover:-translate-y-1 group-hover:-rotate-2"
         >
           <Poster game={g} />
-          <span aria-hidden className="absolute inset-0 grid place-items-center rounded-[3px] bg-black/45 opacity-0 transition group-focus-within:opacity-100 group-hover:opacity-100">
+          <span aria-hidden className="absolute inset-0 grid place-items-center bg-black/45 opacity-0 transition group-focus-within:opacity-100 group-hover:opacity-100">
             <span className="grid size-12 place-items-center rounded-full bg-fg text-ink">
               <Play size={22} strokeWidth={2.6} fill="currentColor" className="translate-x-px" />
             </span>
@@ -33,7 +33,7 @@ export const GameCard = memo(function GameCard({ game: g, bare, play, className 
         <button
           onClick={() => openGame(g.key)}
           aria-label={`${g.title}, ${g.consoleName}`}
-          className="block w-full rounded-[3px] ring-1 ring-white/5 transition-transform duration-200 group-hover:-translate-y-2 group-hover:ring-2 group-hover:ring-fg"
+          className="block w-full transition-transform duration-200 group-hover:-translate-y-1 group-hover:-rotate-2"
         >
           <Poster game={g} />
         </button>
@@ -59,7 +59,7 @@ export const GameCard = memo(function GameCard({ game: g, bare, play, className 
       </div>
       {!bare && (
         <>
-          <div className="mt-4 line-clamp-2 text-[13px] leading-snug font-semibold text-fg/90">{g.title}</div>
+          <div className="mt-2 line-clamp-2 text-[13px] leading-snug font-bold text-fg">{g.title}</div>
           <div className="mt-0.5 truncate font-mono text-[11px] text-muted">{[g.short, ...g.path].join(' / ') + (g.size ? ' · ' + fmtSize(g.size) : '')}</div>
         </>
       )}

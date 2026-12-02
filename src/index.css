@@ -2,18 +2,19 @@
 
 /* ---------- tema ---------- */
 @theme {
-  /* locadora à noite: carvão quente (caixa de fita), papel de etiqueta e o amarelo do preço */
-  --color-ink: #15130f;
-  --color-ink-2: #1f1c17;
-  --color-ink-3: #2a2620;
-  --color-line: #3a342c;
-  --color-fg: #f3ede0;
-  --color-muted: #a39a89;
-  --color-tag: #ffcc33;
+  /* revista de games dos anos 90: papel branco, tinta preta e o vermelho das chamadas.
+     (os nomes "ink" ficaram: ink = papel, fg = tinta) */
+  --color-ink: #ffffff;
+  --color-ink-2: #f1f1ee;
+  --color-ink-3: #e3e3df;
+  --color-line: #111111;
+  --color-fg: #111111;
+  --color-muted: #5b5b57;
+  --color-tag: #e3001b;
   --color-heart: #ff5470;
 
-  --font-display: 'Anybody', 'Schibsted Grotesk', system-ui, sans-serif;
-  --font-sans: 'Schibsted Grotesk', system-ui, sans-serif;
+  --font-display: 'Anton', 'Archivo', Impact, sans-serif;
+  --font-sans: 'Archivo', system-ui, sans-serif;
   --font-mono: 'Red Hat Mono', ui-monospace, Consolas, monospace;
 
   --animate-rise: rise 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) both;
@@ -47,12 +48,12 @@
 @theme inline {
   --color-tint: var(--tint);
   /* versão clara do tint, pra texto (cores de console escuras somem no fundo preto) */
-  --color-tint-hi: color-mix(in srgb, var(--tint) 55%, white);
+  --color-tint-hi: color-mix(in srgb, var(--tint) 70%, black);
 }
 
 :root {
   --tint: #e8a33d;
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 @layer base {
@@ -60,7 +61,7 @@
     background: var(--color-ink);
     color: var(--color-fg);
     font-family: var(--font-sans);
-    scrollbar-color: var(--color-line) transparent;
+    scrollbar-color: #9a9a95 transparent;
   }
   body {
     overflow-x: hidden;
@@ -87,45 +88,41 @@
   padding-inline: clamp(16px, 4vw, 64px);
 }
 
-/* título largo e pesado, como logo de caixa de jogo */
+/* chamada de revista: alta, condensada, em maiúsculas e meio inclinada */
 @utility display {
   font-family: var(--font-display);
-  font-weight: 850;
-  font-variation-settings: 'wdth' 112;
+  font-weight: 400;
+  text-transform: uppercase;
   line-height: 0.92;
-  letter-spacing: -0.025em;
+  letter-spacing: 0.005em;
+  transform: skewX(-6deg);
 }
 
-/* prateleira: tábua de madeira escura na altura de --shelf-y (o pé das capas), com sombra embaixo.
-   "local" faz a tábua rolar junto e cobrir a fileira inteira. */
-@utility shelf {
-  background:
-    linear-gradient(
-      to bottom,
-      transparent var(--shelf-y),
-      #6e5841 var(--shelf-y),
-      #4b3c2d calc(var(--shelf-y) + 9px),
-      rgb(0 0 0 / 0.55) calc(var(--shelf-y) + 9px),
-      transparent calc(var(--shelf-y) + 24px)
-    )
-    local;
-}
-
-/* etiqueta amarela de locadora (preço/contagem), colada meio torta */
+/* tarja vermelha de chamada ("Destaque", "Hoje você joga"), colada torta */
 @utility sticker {
   display: inline-block;
-  padding: 0.2em 0.55em 0.15em;
-  border-radius: 3px;
+  padding: 0.25em 0.6em 0.2em;
   background: var(--color-tag);
-  color: var(--color-ink);
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-variation-settings: 'wdth' 90;
+  color: #fff;
+  font-family: var(--font-sans);
+  font-weight: 900;
   line-height: 1;
-  letter-spacing: 0;
+  text-transform: uppercase;
   white-space: nowrap;
   rotate: -3deg;
-  box-shadow: 0 2px 0 rgb(0 0 0 / 0.35);
+}
+
+/* selo redondo de capa de revista (posição no Top 10) */
+@utility seal {
+  display: grid;
+  place-items: center;
+  border-radius: 9999px;
+  border: 3px solid var(--color-fg);
+  background: var(--color-tag);
+  color: #fff;
+  font-family: var(--font-display);
+  line-height: 1;
+  rotate: -12deg;
 }
 
 @utility no-scrollbar {

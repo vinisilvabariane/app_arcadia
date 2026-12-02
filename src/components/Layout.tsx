@@ -115,7 +115,7 @@ function SearchBox() {
         placeholder={scope.label ? 'Buscar em ' + scope.label : 'Buscar em todo o acervo'}
         aria-label={scope.label ? 'Buscar jogo em ' + scope.label : 'Buscar jogo'}
         autoComplete="off"
-        className="size-full rounded-lg bg-white/6 pr-9 pl-9.5 text-sm ring-1 ring-line outline-none transition placeholder:text-muted focus:bg-ink-2 focus:ring-2 focus:ring-tint [&::-webkit-search-cancel-button]:hidden"
+        className="size-full rounded-md border-2 border-fg bg-ink pr-9 pl-9.5 text-sm outline-none transition placeholder:text-muted focus:bg-ink-2 [&::-webkit-search-cancel-button]:hidden"
       />
       {scope.label ? (
         // bolinha da cor do console/franquia: avisa que a busca está restrita
@@ -141,7 +141,7 @@ function TopBar() {
   }, []);
 
   return (
-    <header className={'gutter sticky top-0 z-30 flex h-[68px] items-center gap-3 transition duration-300 ' + (scrolled ? 'bg-ink/95 shadow-[0_1px_0_var(--color-line),0_12px_30px_-18px_#000]' : 'bg-linear-to-b from-ink/90 to-ink/40')}>
+    <header className={'gutter sticky top-0 z-30 flex h-[68px] items-center gap-3 transition duration-300 ' + 'bg-ink border-b-4 border-fg'}>
       <Link to="/" aria-label="Arcádia, início" className="shrink-0">
         <Logo />
       </Link>
@@ -152,11 +152,11 @@ function TopBar() {
             <NavLink
               key={n.to}
               to={n.to}
-              className={'relative inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-sm font-semibold whitespace-nowrap transition xl:px-3 ' + (on ? 'text-fg' : 'text-muted hover:bg-white/5 hover:text-fg')}
+              className={'relative inline-flex items-center gap-1.5 px-2.5 py-2 text-sm font-extrabold whitespace-nowrap uppercase transition xl:px-3 ' + (on ? 'text-fg' : 'text-muted hover:bg-ink-3 hover:text-fg')}
             >
               {n.label}
               {n.to === '/minha-lista' && favN > 0 && <span className="rounded-full bg-heart/20 px-1.5 font-mono text-[11px] text-heart">{favN}</span>}
-              {on && <span className="absolute inset-x-2.5 -bottom-0.5 h-[3px] bg-tag" />}
+              {on && <span className="absolute inset-x-2.5 -bottom-0.5 h-1 bg-tag" />}
             </NavLink>
           );
         })}
@@ -167,7 +167,7 @@ function TopBar() {
           to="/cache"
           title="Cache e saves"
           aria-label="Cache e saves"
-          className="grid size-10 shrink-0 place-items-center rounded-lg text-muted ring-1 ring-line transition hover:bg-white/5 hover:text-fg"
+          className="grid size-10 shrink-0 place-items-center rounded-lg text-muted ring-1 ring-line transition hover:bg-ink-3 hover:text-fg"
         >
           <Settings size={17} strokeWidth={2.2} />
         </Link>
@@ -177,7 +177,7 @@ function TopBar() {
         disabled={refreshing}
         title="Recarregar a lista do Drive"
         aria-label="Recarregar a lista do Drive"
-        className="grid size-10 shrink-0 place-items-center rounded-lg text-muted ring-1 ring-line transition hover:bg-white/5 hover:text-fg"
+        className="grid size-10 shrink-0 place-items-center rounded-lg text-muted ring-1 ring-line transition hover:bg-ink-3 hover:text-fg"
       >
         <RefreshCw size={17} strokeWidth={2.3} className={refreshing ? 'animate-spin' : ''} />
       </button>
@@ -189,12 +189,12 @@ function TopBar() {
 function TabBar() {
   const isActive = useNavActive();
   return (
-    <nav aria-label="Principal" className="fixed inset-x-0 bottom-0 z-30 flex border-t border-line bg-ink/95 pb-[env(safe-area-inset-bottom)] lg:hidden">
+    <nav aria-label="Principal" className="fixed inset-x-0 bottom-0 z-30 flex border-t-4 border-fg bg-ink pb-[env(safe-area-inset-bottom)] lg:hidden">
       {NAV.map((n) => {
         const on = isActive(n);
         return (
           <NavLink key={n.to} to={n.to} className={'flex min-w-0 flex-1 flex-col items-center gap-1 px-0.5 py-2.5 text-[10px] font-semibold tracking-tight transition ' + (on ? 'text-fg' : 'text-muted')}>
-            <n.icon size={20} strokeWidth={2.2} className={on ? 'text-tint-hi' : ''} />
+            <n.icon size={20} strokeWidth={2.2} className={on ? 'text-tag' : ''} />
             <span className="max-w-full truncate">{n.tab || n.label}</span>
           </NavLink>
         );

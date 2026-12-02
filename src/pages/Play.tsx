@@ -269,7 +269,7 @@ export function PlayPage() {
       onClose={close}
       actions={
         phase === 'playing' && (
-          <button onClick={fullscreen} aria-label="Tela cheia" title="Tela cheia" className="grid size-10 place-items-center rounded-lg text-fg/80 transition hover:bg-white/10 hover:text-fg">
+          <button onClick={fullscreen} aria-label="Tela cheia" title="Tela cheia" className="grid size-10 place-items-center rounded-lg text-fg/80 transition hover:bg-ink-3 hover:text-fg">
             <Maximize size={18} strokeWidth={2.3} />
           </button>
         )
@@ -290,7 +290,7 @@ export function PlayPage() {
 
         {phase === 'warn' && (
           <Center>
-            <TriangleAlert size={36} className="mx-auto text-amber-300" />
+            <TriangleAlert size={36} className="mx-auto text-amber-800" />
             <h1 className="mt-3 font-display text-2xl font-bold">{g.short} no navegador é experimental</h1>
             <p className="mt-2 text-sm leading-relaxed text-muted">Pode ficar pesado em celular ou PC fraco, e alguns jogos têm falhas de som ou imagem. Se travar, use o Baixar e um emulador instalado.</p>
             <div className="mt-5 flex flex-wrap justify-center gap-2">
@@ -319,7 +319,7 @@ export function PlayPage() {
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={pct}
-              className="mt-5 h-2 overflow-hidden rounded-full bg-white/10"
+              className="mt-5 h-2 overflow-hidden rounded-full bg-ink-3"
             >
               <div className="h-full rounded-full bg-tint-hi transition-[width] duration-200 motion-reduce:transition-none" style={{ width: pct + '%' }} />
             </div>
@@ -415,7 +415,7 @@ function Shell({
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-ink">
       <header className="flex h-12 shrink-0 items-center gap-2 border-b border-line px-2 sm:px-3">
-        <button onClick={onClose} aria-label="Fechar o jogo" title="Fechar (Esc)" className="grid size-10 shrink-0 place-items-center rounded-lg text-fg/80 transition hover:bg-white/10 hover:text-fg">
+        <button onClick={onClose} aria-label="Fechar o jogo" title="Fechar (Esc)" className="grid size-10 shrink-0 place-items-center rounded-lg text-fg/80 transition hover:bg-ink-3 hover:text-fg">
           <X size={19} strokeWidth={2.5} />
         </button>
         {badge && (
@@ -424,12 +424,12 @@ function Shell({
           </span>
         )}
         <span className="min-w-0 truncate text-sm font-bold">{title}</span>
-        {experimental && <span className="hidden shrink-0 rounded bg-amber-400/15 px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-amber-200 uppercase sm:block">Experimental</span>}
+        {experimental && <span className="hidden shrink-0 rounded bg-amber-300 px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-amber-800 uppercase sm:block">Experimental</span>}
         <span role="status" className="ml-auto min-w-0 truncate pl-2 text-right font-mono text-[11px] text-muted">
           {note}
         </span>
         {actions}
-        <Link to="/cache" aria-label="Cache e saves" title="Cache e saves" className="grid size-10 shrink-0 place-items-center rounded-lg text-fg/80 transition hover:bg-white/10 hover:text-fg">
+        <Link to="/cache" aria-label="Cache e saves" title="Cache e saves" className="grid size-10 shrink-0 place-items-center rounded-lg text-fg/80 transition hover:bg-ink-3 hover:text-fg">
           <Settings size={18} strokeWidth={2.2} />
         </Link>
       </header>

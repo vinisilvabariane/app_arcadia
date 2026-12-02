@@ -23,7 +23,7 @@ export function Consoles() {
       <PageHero title="Qual console hoje?" tag={consoles.length ? fmtNum(consoles.reduce((n, c) => n + (c.games?.length || 0), 0)) + ' jogos' : undefined}>
         {consoles.length ? (
           <>
-            <b>{consoles.length} consoles</b> na estante{loading && ', e ainda chegando mais'}.
+            <b>{consoles.length} consoles</b> na coleção{loading && ', e ainda chegando mais'}.
           </>
         ) : (
           'Lendo suas pastas no Drive…'

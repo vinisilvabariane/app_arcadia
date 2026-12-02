@@ -24,7 +24,7 @@ function EmuCard({ emu: e, mine, wide }: { emu: Emulator; mine: Record<string, s
               {sh}
             </span>
           ) : (
-            <span key={sh} className="rounded bg-white/6 px-1.5 py-0.5 font-mono text-[10px] text-muted">
+            <span key={sh} className="rounded bg-ink-3 px-1.5 py-0.5 font-mono text-[10px] text-muted">
               {sh}
             </span>
           ),

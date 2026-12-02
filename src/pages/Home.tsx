@@ -57,11 +57,11 @@ function Hero({ picks }: { picks: Game[] }) {
   }, [picks.length]);
 
   // -mt: o destaque sobe por baixo da barra do topo, que fica transparente em cima dele
-  const frame = 'relative -mt-[68px] overflow-hidden';
+  const frame = 'relative overflow-hidden border-b-4 border-fg';
   if (!g) {
     return (
       <section className={frame}>
-        <div className="gutter flex min-h-[70vh] items-end pt-[110px] pb-28">
+        <div className="gutter flex min-h-[70vh] items-end pt-10 pb-12">
           <div className="w-full max-w-xl animate-pulse space-y-4">
             <div className="h-4 w-40 rounded bg-ink-3" />
             <div className="h-16 w-full rounded bg-ink-3" />
@@ -76,21 +76,21 @@ function Hero({ picks }: { picks: Game[] }) {
   return (
     <section className={frame} onMouseEnter={() => (hover.current = true)} onMouseLeave={() => (hover.current = false)}>
       {/* fundo: a própria capa, ampliada e escurecida (fica suave por estar esticada) */}
-      <div aria-hidden className="absolute inset-0 transition-colors duration-700" style={{ background: `color-mix(in srgb, ${g.color} 24%, #15130f)` }} />
+      <div aria-hidden className="absolute inset-0 transition-colors duration-700" style={{ background: `color-mix(in srgb, ${g.color} 16%, white)` }} />
 
-      <div className="gutter relative flex min-h-[min(74vh,700px)] items-end gap-10 pt-[110px] pb-14">
+      <div className="gutter relative flex min-h-[min(74vh,700px)] items-end gap-10 pt-10 pb-12">
         <div key={g.key} className="min-w-0 flex-1 animate-rise">
           <div className="flex items-center gap-3">
-            <span className="sticker text-sm">Destaque</span>
+            <span className="sticker text-sm">Destaque do dia</span>
             <span style={cvar(g.color)} className="rounded bg-(--c) px-2 py-1 font-display text-xs font-extrabold text-white">
               {g.short}
             </span>
           </div>
-          <h1 className="display mt-4 line-clamp-3 max-w-[14ch] text-[clamp(40px,6.6vw,92px)]">{g.title}</h1>
-          <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm font-semibold text-fg/85">
+          <h1 className="display mt-4 line-clamp-3 max-w-[13ch] text-[clamp(52px,8vw,120px)]">{g.title}</h1>
+          <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm font-bold text-fg">
             {g.pt && <PtFlag />}
             <span>{g.consoleName}</span>
-            {g.ext && <span className="rounded border border-white/35 px-1.5 text-[11px] leading-5 uppercase">{g.ext}</span>}
+            {g.ext && <span className="rounded-sm border border-fg/40 px-1.5 text-[11px] leading-5 uppercase">{g.ext}</span>}
             {g.size > 0 && <span className="font-mono text-xs font-normal text-fg/70">{fmtSize(g.size)}</span>}
             {g.tags.slice(0, 2).map((t, i) => (
               <span key={i} className="text-fg/60">
@@ -98,7 +98,7 @@ function Hero({ picks }: { picks: Game[] }) {
               </span>
             ))}
           </div>
-          {synopsis && <p className="mt-4 line-clamp-3 max-w-xl animate-fade text-[15px] leading-relaxed text-fg/80">{synopsis}</p>}
+          {synopsis && <p className="mt-4 line-clamp-3 max-w-xl animate-fade text-[15px] leading-relaxed text-fg/85">{synopsis}</p>}
           <div className="mt-6 flex flex-wrap gap-2.5">
             <PlayButton game={g} className="h-12! px-6 text-base" />
             <a href={downloadUrl(g)} target="_blank" rel="noopener" className={btnPlay + ' h-12! px-7 text-base'}>
@@ -125,9 +125,9 @@ function Hero({ picks }: { picks: Game[] }) {
                   aria-label={p.title}
                   title={p.title}
                   onClick={() => setIdx(i)}
-                  className={'shrink-0 rounded-md transition-all duration-300 ' + (i === idx ? 'w-14 ring-2 ring-white' : 'w-10 opacity-45 hover:opacity-100')}
+                  className={'shrink-0 rounded-md transition-all duration-300 ' + (i === idx ? 'w-14 -rotate-3' : 'w-10 opacity-55 hover:opacity-100')}
                 >
-                  <Poster game={p} w={THUMB_IMG_W} className="rounded-md" />
+                  <Poster game={p} w={THUMB_IMG_W} />
                 </button>
               ))}
             </div>
@@ -138,24 +138,24 @@ function Hero({ picks }: { picks: Game[] }) {
           key={g.key + 'cover'}
           onClick={() => openGame(g.key)}
           aria-label={`Detalhes de ${g.title}`}
-          className="relative hidden w-[min(22vw,270px)] shrink-0 animate-rise transition-transform duration-300 hover:-translate-y-2 lg:block"
+          className="relative hidden w-[min(22vw,270px)] shrink-0 rotate-3 animate-rise transition-transform duration-300 hover:rotate-0 lg:block"
         >
-          <Poster game={g} w={540} className="shadow-[12px_12px_0_rgb(0_0_0/.35)]" />
+          <Poster game={g} w={540} className="shadow-[10px_10px_0_#111]" />
         </button>
       </div>
     </section>
   );
 }
 
-/** Fileira "Top 10": a posição vai numa etiqueta amarela colada na capa. */
+/** Fileira "Top 10": a posição vai num selo redondo vermelho, como em capa de revista. */
 function TopTen({ games }: { games: Game[] }) {
   if (games.length < 5) return null;
   return (
-    <Rail title="Top 10 do dia" className="relative z-10 mt-6" shelf="[--shelf-y:191px] sm:[--shelf-y:233px]">
+    <Rail title="Top 10 do dia" className="relative z-10 mt-8">
       {games.map((g, i) => (
         <div key={g.key} className="relative shrink-0 snap-start pt-3 pl-2">
           <GameCard game={g} bare className="w-[128px] sm:w-[160px]" />
-          <span aria-label={i + 1 + 'º lugar'} className="sticker pointer-events-none absolute top-0 left-0 z-10 text-lg sm:text-xl">
+          <span aria-label={i + 1 + 'º lugar'} className="seal pointer-events-none absolute -top-1 -left-1 z-10 size-11 text-xl sm:size-13 sm:text-2xl">
             {i + 1}º
           </span>
         </div>
@@ -189,8 +189,8 @@ function Collections() {
         <Link
           key={f.id}
           to={'/franquia/' + f.id}
-          style={cvar(f.color, { background: 'color-mix(in srgb, var(--c) 78%, #15130f)' })}
-          className="relative flex h-32 w-64 shrink-0 snap-start flex-col justify-end overflow-hidden rounded-lg p-4 ring-inset transition hover:ring-2 hover:ring-fg"
+          style={cvar(f.color, { background: 'color-mix(in srgb, var(--c) 78%, #111111)' })}
+          className="relative flex h-32 w-64 shrink-0 snap-start flex-col justify-end overflow-hidden border-[3px] border-fg p-4 transition hover:-rotate-1"
         >
           {cover && (
             <div aria-hidden className="absolute top-3 -right-3 w-[92px] rotate-6">
@@ -198,7 +198,7 @@ function Collections() {
             </div>
           )}
           <div aria-hidden className="absolute inset-0 bg-linear-to-r from-black/45 to-transparent" />
-          <span className="display relative max-w-[62%] text-[21px] leading-none text-white [font-variation-settings:'wdth'_88]">{f.name}</span>
+          <span className="display relative max-w-[62%] text-[24px] leading-none text-white">{f.name}</span>
           <span className="relative mt-1 font-mono text-[11px] text-white/75">{plural(games.length, 'jogo', 'jogos')}</span>
         </Link>
       ))}
@@ -291,8 +291,8 @@ export function Home() {
             <Link
               key={c.id}
               to={consolePath(c.id)}
-              style={cvar(c.info.color, { background: 'color-mix(in srgb, var(--c) 78%, #15130f)' })}
-              className="relative flex h-24 w-44 shrink-0 snap-start flex-col justify-end rounded-lg p-3 ring-inset transition hover:ring-2 hover:ring-fg"
+              style={cvar(c.info.color, { background: 'color-mix(in srgb, var(--c) 78%, #111111)' })}
+              className="relative flex h-24 w-44 shrink-0 snap-start flex-col justify-end border-[3px] border-fg p-3 transition hover:-rotate-1"
             >
               <span className="absolute top-2.5 right-3 font-mono text-[11px] text-white/75">{c.games ? fmtNum(c.games.length) : '…'}</span>
               <span className="display text-2xl text-white">{c.info.short}</span>

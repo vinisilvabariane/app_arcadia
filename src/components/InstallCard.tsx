@@ -47,7 +47,7 @@ export function InstallCard() {
           <strong className="block text-[15px] leading-tight">Usar o Arcádia como app</strong>
           <p className="mt-1 text-[13px] leading-snug text-muted">Fica com ícone na tela inicial e abre em tela cheia, sem a barra do navegador.</p>
         </div>
-        <button onClick={dismiss} aria-label="Fechar" title="Agora não" className="-mt-1 -mr-1 grid size-8 shrink-0 place-items-center rounded-lg text-muted transition hover:bg-white/10 hover:text-fg">
+        <button onClick={dismiss} aria-label="Fechar" title="Agora não" className="-mt-1 -mr-1 grid size-8 shrink-0 place-items-center rounded-lg text-muted transition hover:bg-ink-3 hover:text-fg">
           <X size={17} strokeWidth={2.4} />
         </button>
       </div>

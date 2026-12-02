@@ -2,7 +2,8 @@ import { X } from 'lucide-react';
 import { useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { GameGrid } from '../components/GameGrid';
-import { Chip, ChipStrip, ConsoleChip, EmptyBox, SortTabs } from '../components/ui';
+import { EmptyBox, SortTabs } from '../components/ui';
+import { ConsolePicker } from '../components/ConsolePicker';
 import { HOME_TINT } from '../data/consoles';
 import { FRANCHISES } from '../data/franchises';
 import { fmtNum, plural } from '../lib/format';
@@ -78,19 +79,16 @@ export function SearchPage() {
         </div>
       </section>
 
-      <ChipStrip label="Filtrar por console">
-        <Chip on={!filters.length} count={fmtNum(hits.length)} onClick={() => setFilters([])}>
-          Todos
-        </Chip>
-        {consoles.map((c) => {
-          const on = filters.includes(c.id);
-          const n = counts[c.id] || 0;
-          if (!n && !on) return null;
-          return (
-            <ConsoleChip key={c.id} console={c} on={on} count={fmtNum(n)} onClick={() => toggle(c.id)} />
-          );
-        })}
-      </ChipStrip>
+      <ConsolePicker
+        label="Filtrar por console"
+        consoles={consoles}
+        selected={filters}
+        onPick={toggle}
+        multi
+        counts={counts}
+        hideEmpty
+        all={{ label: 'Todos os consoles · ' + fmtNum(hits.length), onPick: () => setFilters([]) }}
+      />
 
       <section className="gutter mt-3">
         <div className="mb-5">

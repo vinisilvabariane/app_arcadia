@@ -1,6 +1,7 @@
 import { ArrowUpRight } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
-import { Chip, ChipStrip, ConsoleChip, cvar, EmptyBox, PageHero } from '../components/ui';
+import { cvar, EmptyBox, PageHero } from '../components/ui';
+import { ConsolePicker } from '../components/ConsolePicker';
 import { HOME_TINT } from '../data/consoles';
 import { EMULATORS, emusFor } from '../data/emulators';
 import { useTint } from '../lib/useTint';
@@ -59,16 +60,13 @@ export function Emulators() {
       <PageHero eyebrow="Pra jogar suas ROMs" title="Emuladores">
         Todos gratuitos. <b>Baixe sempre pelo site oficial</b>: versões de outros sites costumam vir com vírus. As siglas coloridas são os consoles que você tem no Drive.
       </PageHero>
-      <ChipStrip label="Filtrar por console">
-        <Chip on={!f} onClick={() => setFilter('')}>
-          Todos
-        </Chip>
-        {consoles
-          .filter((c) => emusFor(c.info.short).length)
-          .map((c) => (
-            <ConsoleChip key={c.id} console={c} on={f?.id === c.id} onClick={() => setFilter(c.id)} />
-          ))}
-      </ChipStrip>
+      <ConsolePicker
+        label="Filtrar por console"
+        consoles={consoles.filter((c) => emusFor(c.info.short).length)}
+        selected={f ? [f.id] : []}
+        onPick={setFilter}
+        all={{ label: 'Todos os emuladores', onPick: () => setFilter('') }}
+      />
       <section className="gutter mt-3">
         {list.length ? (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">

@@ -7,7 +7,8 @@ import { PlayButton } from '../components/PlayButton';
 import { Poster, useBlurBg } from '../components/Poster';
 import { GameRail } from '../components/Rail';
 import { Tile, tileGrid } from '../components/Tile';
-import { btnPlay, btnSoft, Chip, ChipStrip, ConsoleChip, EmptyBox, Eyebrow, PageHero, SectionHead, SortTabs, Tag } from '../components/ui';
+import { btnPlay, btnSoft, EmptyBox, Eyebrow, PageHero, SectionHead, SortTabs, Tag } from '../components/ui';
+import { ConsolePicker } from '../components/ConsolePicker';
 import { HOME_TINT, isPtBr } from '../data/consoles';
 import { emusFor } from '../data/emulators';
 import { fmtSize, plural, rnd } from '../lib/format';
@@ -106,14 +107,14 @@ export function ConsolePage({ recomps = false }: { recomps?: boolean }) {
 
   const isRecomps = !!c && c.id === recompsId;
   const chips = isRecomps ? null : (
-    <ChipStrip label="Consoles" centerOn={id + consoles.length}>
-      <Chip color={HOME_TINT} onClick={() => navigate('/consoles')}>
-        Todos os consoles
-      </Chip>
-      {consoles.map((x) => (
-        <ConsoleChip key={x.id} console={x} on={x.id === id} count={x.games ? x.games.length : null} onClick={() => navigate(consolePath(x.id))} />
-      ))}
-    </ChipStrip>
+    <ConsolePicker
+      label="Trocar de console"
+      consoles={consoles}
+      selected={[id]}
+      onPick={(x) => navigate(consolePath(x))}
+      all={{ label: 'Todos os consoles', onPick: () => navigate('/consoles') }}
+      stepper
+    />
   );
 
   if (!c) {

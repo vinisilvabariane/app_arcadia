@@ -4,7 +4,8 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { GameGrid } from '../components/GameGrid';
 import { GameRail } from '../components/Rail';
 import { Tile, tileGrid, TileSkeletons } from '../components/Tile';
-import { ChipStrip, ConsoleChip, EmptyBox, PageHero, PtFlag, SectionHead, SortTabs, btnSoft } from '../components/ui';
+import { EmptyBox, PageHero, PtFlag, SectionHead, SortTabs, btnSoft } from '../components/ui';
+import { ConsolePicker } from '../components/ConsolePicker';
 import { HOME_TINT } from '../data/consoles';
 import { PLAY_CORES } from '../data/play';
 import { fmtNum, plural } from '../lib/format';
@@ -86,11 +87,15 @@ export function PlayHub() {
           </p>
         </section>
 
-        <ChipStrip label="Trocar de console" centerOn={current.id}>
-          {consoles.map((c) => (
-            <ConsoleChip key={c.id} console={c} on={c.id === current.id} count={c.games ? fmtNum(games.get(c.id)?.length || 0) : null} onClick={() => open(c.id)} />
-          ))}
-        </ChipStrip>
+        <ConsolePicker
+          label="Trocar de console"
+          consoles={consoles}
+          selected={[current.id]}
+          onPick={(id) => open(id)}
+          counts={Object.fromEntries(consoles.map((c) => [c.id, games.get(c.id)?.length || 0]))}
+          all={{ label: 'Todos os consoles', onPick: () => open() }}
+          stepper
+        />
 
         <section className="gutter mt-3">
           <div className="mb-5">

@@ -33,7 +33,7 @@ export function Poster({ game: g, w = CARD_IMG_W, badge, className = '' }: Props
   const src = urls[tryIdx];
 
   return (
-    <div className={'relative aspect-[3/4] overflow-hidden rounded-lg bg-ink-3 ' + className}>
+    <div className={'relative aspect-[3/4] overflow-hidden rounded-[3px] bg-ink-3 ' + className}>
       <div
         className="absolute inset-0 flex flex-col justify-end gap-1 p-3 text-left"
         style={{ background: `linear-gradient(165deg, color-mix(in srgb, ${g.color} 72%, ${shade}) 0%, color-mix(in srgb, ${g.color} 26%, #15130f) 100%)` }}

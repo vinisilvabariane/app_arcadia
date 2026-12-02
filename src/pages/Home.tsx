@@ -6,10 +6,10 @@ import { GameCard } from '../components/GameCard';
 import { PlayButton } from '../components/PlayButton';
 import { Poster, THUMB_IMG_W } from '../components/Poster';
 import { GameRail, LazyMount, Rail } from '../components/Rail';
-import { cvar, PtFlag } from '../components/ui';
+import { btnPlay, btnSoft, cvar, PtFlag } from '../components/ui';
 import { HOME_TINT } from '../data/consoles';
 import { FRANCHISES } from '../data/franchises';
-import { coverUrls, hasCover } from '../lib/covers';
+import { hasCover } from '../lib/covers';
 import { fmtNum, fmtSize, hash, norm, plural } from '../lib/format';
 import { consolePath, downloadUrl, franchiseGames, isExtra, pickCovers, rowOrder } from '../lib/games';
 import { getSynopsis } from '../lib/synopsis';
@@ -19,7 +19,7 @@ import { useLibrary, useStillLoading } from '../store/library';
 import { useUi } from '../store/ui';
 import type { Game, GameConsole } from '../types';
 
-/* Página inicial no estilo dos streamings: um destaque grande no topo e fileiras embaixo. */
+/* Página inicial: o destaque do dia no topo e, embaixo, as prateleiras. */
 
 /** Resumo do jogo em destaque (Wikipédia, com cache). Vazio enquanto busca ou se não achar. */
 function useSynopsisText(g: Game | undefined): string {
@@ -42,7 +42,6 @@ function Hero({ picks }: { picks: Game[] }) {
   const openGame = useUi((s) => s.openGame);
   useLibrary((s) => s.coverTick);
   const g: Game | undefined = picks[idx % Math.max(1, picks.length)];
-  const art = g ? coverUrls(g, 640)[0] : undefined;
   const synopsis = useSynopsisText(g);
   useTint(g ? g.color : HOME_TINT);
 
@@ -77,14 +76,9 @@ function Hero({ picks }: { picks: Game[] }) {
   return (
     <section className={frame} onMouseEnter={() => (hover.current = true)} onMouseLeave={() => (hover.current = false)}>
       {/* fundo: a própria capa, ampliada e escurecida (fica suave por estar esticada) */}
-      <div key={g.key + 'bg'} aria-hidden className="absolute inset-0 animate-fade" style={{ background: `color-mix(in srgb, ${g.color} 45%, #15130f)` }}>
-        {art && <img src={art} alt="" crossOrigin="anonymous" className="size-full object-cover object-[50%_22%] opacity-55" />}
-      </div>
-      <div aria-hidden className="absolute inset-0 bg-[linear-gradient(to_right,#15130f_0%,rgb(21_19_15/.86)_32%,rgb(21_19_15/.25)_72%,rgb(21_19_15/.5)_100%)]" />
-      <div aria-hidden className="absolute inset-x-0 top-0 h-32 bg-linear-to-b from-ink/80 to-transparent" />
-      <div aria-hidden className="absolute inset-x-0 bottom-0 h-2/5 bg-linear-to-t from-ink via-ink/60 to-transparent" />
+      <div aria-hidden className="absolute inset-0 transition-colors duration-700" style={{ background: `color-mix(in srgb, ${g.color} 24%, #15130f)` }} />
 
-      <div className="gutter relative flex min-h-[min(82vh,780px)] items-end gap-10 pt-[110px] pb-28">
+      <div className="gutter relative flex min-h-[min(74vh,700px)] items-end gap-10 pt-[110px] pb-14">
         <div key={g.key} className="min-w-0 flex-1 animate-rise">
           <div className="flex items-center gap-3">
             <span className="sticker text-sm">Destaque</span>
@@ -92,7 +86,7 @@ function Hero({ picks }: { picks: Game[] }) {
               {g.short}
             </span>
           </div>
-          <h1 className="display mt-4 line-clamp-3 max-w-[14ch] text-[clamp(40px,6.6vw,92px)] [text-shadow:0_2px_24px_rgb(0_0_0/.5)]">{g.title}</h1>
+          <h1 className="display mt-4 line-clamp-3 max-w-[14ch] text-[clamp(40px,6.6vw,92px)]">{g.title}</h1>
           <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm font-semibold text-fg/85">
             {g.pt && <PtFlag />}
             <span>{g.consoleName}</span>
@@ -107,13 +101,13 @@ function Hero({ picks }: { picks: Game[] }) {
           {synopsis && <p className="mt-4 line-clamp-3 max-w-xl animate-fade text-[15px] leading-relaxed text-fg/80">{synopsis}</p>}
           <div className="mt-6 flex flex-wrap gap-2.5">
             <PlayButton game={g} className="h-12! px-6 text-base" />
-            <a href={downloadUrl(g)} target="_blank" rel="noopener" className="inline-flex h-12 items-center gap-2.5 rounded-lg bg-fg px-7 text-base font-bold text-ink transition hover:bg-white active:scale-[.97]">
+            <a href={downloadUrl(g)} target="_blank" rel="noopener" className={btnPlay + ' h-12! px-7 text-base'}>
               <Download size={20} strokeWidth={2.8} />
               Baixar
             </a>
-            <button onClick={() => openGame(g.key)} className="inline-flex h-12 items-center gap-2.5 rounded-lg bg-white/20 px-6 text-base font-bold text-fg transition hover:bg-white/30 active:scale-[.97]">
+            <button onClick={() => openGame(g.key)} className={btnSoft + ' h-12! px-6 text-base'}>
               <Info size={20} strokeWidth={2.4} />
-              Mais informações
+              Detalhes
             </button>
             <div className="[&>button]:h-12">
               <FavButton game={g} variant="button" />
@@ -144,9 +138,9 @@ function Hero({ picks }: { picks: Game[] }) {
           key={g.key + 'cover'}
           onClick={() => openGame(g.key)}
           aria-label={`Detalhes de ${g.title}`}
-          className="hidden w-[min(22vw,270px)] shrink-0 animate-rise transition-transform duration-300 hover:scale-[1.03] lg:block"
+          className="relative hidden w-[min(22vw,270px)] shrink-0 animate-rise transition-transform duration-300 hover:-translate-y-2 lg:block"
         >
-          <Poster game={g} w={540} className="rounded-xl shadow-2xl shadow-black/80 ring-1 ring-white/20" />
+          <Poster game={g} w={540} className="shadow-[12px_12px_0_rgb(0_0_0/.35)]" />
         </button>
       </div>
     </section>
@@ -157,7 +151,7 @@ function Hero({ picks }: { picks: Game[] }) {
 function TopTen({ games }: { games: Game[] }) {
   if (games.length < 5) return null;
   return (
-    <Rail title="Top 10 do dia" className="relative z-10 -mt-16">
+    <Rail title="Top 10 do dia" className="relative z-10 mt-6" shelf="[--shelf-y:191px] sm:[--shelf-y:233px]">
       {games.map((g, i) => (
         <div key={g.key} className="relative shrink-0 snap-start pt-3 pl-2">
           <GameCard game={g} bare className="w-[128px] sm:w-[160px]" />

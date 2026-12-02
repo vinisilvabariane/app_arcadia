@@ -96,6 +96,21 @@
   letter-spacing: -0.025em;
 }
 
+/* prateleira: tábua de madeira escura na altura de --shelf-y (o pé das capas), com sombra embaixo.
+   "local" faz a tábua rolar junto e cobrir a fileira inteira. */
+@utility shelf {
+  background:
+    linear-gradient(
+      to bottom,
+      transparent var(--shelf-y),
+      #6e5841 var(--shelf-y),
+      #4b3c2d calc(var(--shelf-y) + 9px),
+      rgb(0 0 0 / 0.55) calc(var(--shelf-y) + 9px),
+      transparent calc(var(--shelf-y) + 24px)
+    )
+    local;
+}
+
 /* etiqueta amarela de locadora (preço/contagem), colada meio torta */
 @utility sticker {
   display: inline-block;

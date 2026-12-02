@@ -5,7 +5,7 @@ import type { SortKey } from '../types';
 /* Peças pequenas reaproveitadas pelas páginas. */
 
 const btnBase =
-  'inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg px-4 text-sm font-bold whitespace-nowrap transition active:scale-[.97] disabled:opacity-40 disabled:pointer-events-none';
+  'inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-md px-4 text-sm font-bold whitespace-nowrap shadow-[0_3px_0_rgb(0_0_0/.5)] transition active:translate-y-[2px] active:shadow-[0_1px_0_rgb(0_0_0/.5)] disabled:opacity-40 disabled:pointer-events-none';
 /** botão principal (Baixar) */
 export const btnPlay = btnBase + ' bg-fg text-ink hover:bg-white';
 /** botão "Jogar": na cor da página, pra não brigar com o Baixar */

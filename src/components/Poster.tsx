@@ -36,7 +36,7 @@ export function Poster({ game: g, w = CARD_IMG_W, badge, className = '' }: Props
     <div className={'relative aspect-[3/4] overflow-hidden rounded-lg bg-ink-3 ' + className}>
       <div
         className="absolute inset-0 flex flex-col justify-end gap-1 p-3 text-left"
-        style={{ background: `linear-gradient(165deg, color-mix(in srgb, ${g.color} 72%, ${shade}) 0%, color-mix(in srgb, ${g.color} 26%, #0b0c12) 100%)` }}
+        style={{ background: `linear-gradient(165deg, color-mix(in srgb, ${g.color} 72%, ${shade}) 0%, color-mix(in srgb, ${g.color} 26%, #15130f) 100%)` }}
       >
         <small className="font-mono text-[10px] font-medium tracking-widest text-white/70 uppercase">{g.short}</small>
         <span className="line-clamp-4 font-display text-[15px] leading-[1.05] font-extrabold text-white [font-variation-settings:'wdth'_80]">{g.title}</span>

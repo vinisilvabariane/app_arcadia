@@ -154,10 +154,9 @@ function TopBar() {
               to={n.to}
               className={'relative inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-sm font-semibold whitespace-nowrap transition xl:px-3 ' + (on ? 'text-fg' : 'text-muted hover:bg-white/5 hover:text-fg')}
             >
-              <n.icon size={17} strokeWidth={2.2} className="hidden xl:block" />
               {n.label}
               {n.to === '/minha-lista' && favN > 0 && <span className="rounded-full bg-heart/20 px-1.5 font-mono text-[11px] text-heart">{favN}</span>}
-              {on && <span className="absolute inset-x-3 -bottom-0.5 h-0.5 rounded-full bg-tint transition-colors duration-500" />}
+              {on && <span className="absolute inset-x-2.5 -bottom-0.5 h-[3px] bg-tag" />}
             </NavLink>
           );
         })}

@@ -274,7 +274,7 @@ export function Raffle() {
         <button
           onClick={spin}
           disabled={!pool.length || phase === 'spinning'}
-          className="inline-flex h-16 items-center gap-3 rounded-2xl bg-fg px-9 font-display text-2xl font-extrabold text-ink shadow-[0_10px_40px_-10px_var(--tint)] transition hover:scale-105 hover:bg-white active:scale-95 disabled:pointer-events-none disabled:opacity-50"
+          className="inline-flex h-16 items-center gap-3 rounded-2xl bg-fg px-9 font-display text-2xl font-extrabold text-ink shadow-[0_4px_0_rgb(0_0_0/.45)] transition hover:scale-105 hover:bg-white active:scale-95 disabled:pointer-events-none disabled:opacity-50"
         >
           <Dices size={26} strokeWidth={2.2} className={phase === 'spinning' ? 'animate-spin' : ''} />
           {phase === 'spinning' ? 'Girando…' : winner ? 'Girar de novo' : 'Sortear'}
@@ -291,8 +291,9 @@ export function Raffle() {
               <Poster game={winner} w={480} className="shadow-2xl shadow-black/60" />
             </button>
             <div className="min-w-0 flex-1">
-              <div className="text-xs font-bold tracking-[.12em] uppercase" style={{ color: `color-mix(in srgb, ${winner.color} 55%, white)` }}>
-                Hoje você joga · {[winner.consoleName, ...winner.path].join(' / ')}
+              <span className="sticker text-sm">Hoje você joga</span>
+              <div className="mt-3 text-sm font-semibold" style={{ color: `color-mix(in srgb, ${winner.color} 55%, white)` }}>
+                {[winner.consoleName, ...winner.path].join(' / ')}
               </div>
               <h2 className="display mt-2 text-[clamp(30px,5vw,48px)]">{winner.title}</h2>
               <div className="mt-2 mb-4 flex items-center gap-2 font-mono text-xs text-muted">

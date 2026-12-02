@@ -25,11 +25,9 @@ export function MyList() {
 
   return (
     <>
-      <PageHero eyebrow="Seus favoritos" title="Minha lista">
+      <PageHero title="Minha lista" tag={list.length ? plural(list.length, 'jogo', 'jogos') : undefined}>
         {list.length ? (
-          <>
-            <b>{plural(list.length, 'jogo guardado', 'jogos guardados')}</b> neste navegador.
-          </>
+          <>Os jogos que você guardou ficam salvos neste navegador.</>
         ) : (
           'Guarde aqui os jogos que você quer achar rápido.'
         )}

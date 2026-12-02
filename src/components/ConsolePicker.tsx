@@ -221,7 +221,7 @@ export function ConsolePicker({ consoles, selected, onPick, multi, all, counts, 
               )}
               {groups.map((g) => (
                 <section key={g.maker} className="mb-4 last:mb-0">
-                  <h3 className="mb-2 flex items-baseline gap-2 px-1 font-display text-[13px] font-extrabold tracking-[.12em] text-muted uppercase">
+                  <h3 className="mb-2 flex items-baseline gap-2 px-1 font-display text-[15px] font-extrabold text-fg/80">
                     {g.maker}
                     <span className="h-px flex-1 translate-y-[-3px] bg-line" />
                   </h3>

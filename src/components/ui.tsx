@@ -17,15 +17,18 @@ export const btnSoft = btnBase + ' bg-white/12 text-fg hover:bg-white/20';
 export const cvar = (color: string, extra?: CSSProperties) => ({ '--c': color, ...extra }) as CSSProperties;
 
 export function Eyebrow({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={'text-xs font-bold tracking-[.14em] uppercase text-tint-hi ' + className}>{children}</div>;
+  return <div className={'text-sm font-semibold text-tint-hi ' + className}>{children}</div>;
 }
 
-/** Cabeçalho de página: sobrelinha, título gigante e uma frase. */
-export function PageHero({ eyebrow, title, children }: { eyebrow?: string; title: string; children?: ReactNode }) {
+/** Cabeçalho de página: uma linha curta, o título e (opcional) a etiqueta amarela com a contagem. */
+export function PageHero({ eyebrow, title, tag, children }: { eyebrow?: string; title: string; tag?: ReactNode; children?: ReactNode }) {
   return (
     <section className="gutter max-w-4xl animate-rise pt-10 pb-2 sm:pt-14">
       {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-      <h1 className="display mt-2 mb-3 text-[clamp(48px,8vw,104px)]">{title}</h1>
+      <h1 className="display mt-2 mb-4 text-[clamp(44px,7vw,92px)]">
+        {title}
+        {tag && <span className="sticker ml-4 -translate-y-[.8em] align-middle text-[clamp(14px,1.6vw,19px)]">{tag}</span>}
+      </h1>
       {children && <p className="max-w-[60ch] text-base leading-relaxed text-muted [&_b]:font-semibold [&_b]:text-fg">{children}</p>}
     </section>
   );

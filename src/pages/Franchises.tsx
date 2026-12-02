@@ -34,10 +34,10 @@ export function Franchises() {
 
   return (
     <>
-      <PageHero eyebrow="Por série, em qualquer console" title="Franquias">
+      <PageHero title="Franquias" tag={list.length ? fmtNum(total) + ' jogos' : undefined}>
         {list.length ? (
           <>
-            <b>{list.length}</b> franquias · <b>{fmtNum(total)}</b> jogos{loading && ' até agora'}
+            <b>{list.length} séries</b>, cada uma juntando os jogos de todos os consoles{loading && ' (ainda carregando)'}.
           </>
         ) : loading ? (
           'Lendo suas pastas no Drive…'

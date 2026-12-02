@@ -60,7 +60,7 @@ export function GameModal() {
             <Poster game={g} w={480} badge className="shadow-2xl shadow-black/60" />
           </div>
           <div className="relative min-w-0 flex-1">
-            <div className="text-xs font-bold tracking-[.12em] uppercase" style={{ color: `color-mix(in srgb, ${g.color} 55%, white)` }}>
+            <div className="text-sm font-semibold" style={{ color: `color-mix(in srgb, ${g.color} 55%, white)` }}>
               {[g.consoleName, ...g.path].join(' / ')}
             </div>
             <h2 className="display mt-2 text-[clamp(30px,5vw,48px)]">{g.title}</h2>
@@ -107,7 +107,7 @@ export function GameModal() {
 
         <div className="space-y-5 p-5 pt-2 sm:p-8 sm:pt-2">
           <div>
-            <h4 className="mb-2 text-xs font-bold tracking-[.12em] text-muted uppercase">Sinopse</h4>
+            <h4 className="mb-2 font-display text-lg font-bold">Sinopse</h4>
             <Synopsis game={g} />
           </div>
           <div className="rounded-lg bg-ink px-3 py-2.5 font-mono text-xs break-all text-muted ring-1 ring-line">{g.file}</div>
@@ -118,7 +118,7 @@ export function GameModal() {
           )}
           {more.length > 0 && (
             <div>
-              <h4 className="mb-3 text-xs font-bold tracking-[.12em] text-muted uppercase">Mais de {g.path.length ? g.path[g.path.length - 1] : c.name}</h4>
+              <h4 className="mb-3 font-display text-lg font-bold">Mais de {g.path.length ? g.path[g.path.length - 1] : c.name}</h4>
               <div className="grid grid-cols-3 gap-3 sm:grid-cols-6">
                 {more.map((x) => (
                   <GameCard key={x.key} game={x} />

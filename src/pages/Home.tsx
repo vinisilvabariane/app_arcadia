@@ -77,20 +77,20 @@ function Hero({ picks }: { picks: Game[] }) {
   return (
     <section className={frame} onMouseEnter={() => (hover.current = true)} onMouseLeave={() => (hover.current = false)}>
       {/* fundo: a própria capa, ampliada e escurecida (fica suave por estar esticada) */}
-      <div key={g.key + 'bg'} aria-hidden className="absolute inset-0 animate-fade" style={{ background: `color-mix(in srgb, ${g.color} 45%, #0b0c12)` }}>
+      <div key={g.key + 'bg'} aria-hidden className="absolute inset-0 animate-fade" style={{ background: `color-mix(in srgb, ${g.color} 45%, #15130f)` }}>
         {art && <img src={art} alt="" crossOrigin="anonymous" className="size-full object-cover object-[50%_22%] opacity-55" />}
       </div>
-      <div aria-hidden className="absolute inset-0 bg-[linear-gradient(to_right,#0b0c12_0%,rgb(11_12_18/.86)_32%,rgb(11_12_18/.25)_72%,rgb(11_12_18/.5)_100%)]" />
+      <div aria-hidden className="absolute inset-0 bg-[linear-gradient(to_right,#15130f_0%,rgb(21_19_15/.86)_32%,rgb(21_19_15/.25)_72%,rgb(21_19_15/.5)_100%)]" />
       <div aria-hidden className="absolute inset-x-0 top-0 h-32 bg-linear-to-b from-ink/80 to-transparent" />
       <div aria-hidden className="absolute inset-x-0 bottom-0 h-2/5 bg-linear-to-t from-ink via-ink/60 to-transparent" />
 
       <div className="gutter relative flex min-h-[min(82vh,780px)] items-end gap-10 pt-[110px] pb-28">
         <div key={g.key} className="min-w-0 flex-1 animate-rise">
-          <div className="flex items-center gap-2.5 text-[11px] font-bold tracking-[.2em] text-fg/75 uppercase">
-            <span style={cvar(g.color)} className="rounded bg-(--c) px-2 py-1 font-display text-xs tracking-normal text-white">
+          <div className="flex items-center gap-3">
+            <span className="sticker text-sm">Destaque</span>
+            <span style={cvar(g.color)} className="rounded bg-(--c) px-2 py-1 font-display text-xs font-extrabold text-white">
               {g.short}
             </span>
-            Em destaque
           </div>
           <h1 className="display mt-4 line-clamp-3 max-w-[14ch] text-[clamp(40px,6.6vw,92px)] [text-shadow:0_2px_24px_rgb(0_0_0/.5)]">{g.title}</h1>
           <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm font-semibold text-fg/85">
@@ -153,17 +153,17 @@ function Hero({ picks }: { picks: Game[] }) {
   );
 }
 
-/** Fileira "Top 10" com os números gigantes atrás das capas. */
+/** Fileira "Top 10": a posição vai numa etiqueta amarela colada na capa. */
 function TopTen({ games }: { games: Game[] }) {
   if (games.length < 5) return null;
   return (
     <Rail title="Top 10 do dia" className="relative z-10 -mt-16">
       {games.map((g, i) => (
-        <div key={g.key} className="flex shrink-0 snap-start items-end">
-          <span aria-hidden className="display -mr-2 text-[120px] leading-[.78] text-ink select-none [-webkit-text-stroke:3px_#6b7189] sm:-mr-5 sm:text-[190px]">
-            {i + 1}
+        <div key={g.key} className="relative shrink-0 snap-start pt-3 pl-2">
+          <GameCard game={g} bare className="w-[128px] sm:w-[160px]" />
+          <span aria-label={i + 1 + 'º lugar'} className="sticker pointer-events-none absolute top-0 left-0 z-10 text-lg sm:text-xl">
+            {i + 1}º
           </span>
-          <GameCard game={g} bare className="relative w-[112px] sm:w-[150px]" />
         </div>
       ))}
     </Rail>
@@ -195,8 +195,8 @@ function Collections() {
         <Link
           key={f.id}
           to={'/franquia/' + f.id}
-          style={cvar(f.color, { background: 'linear-gradient(120deg, var(--c), color-mix(in srgb, var(--c) 30%, #0b0c12))' })}
-          className="relative flex h-32 w-64 shrink-0 snap-start flex-col justify-end overflow-hidden rounded-xl p-4 ring-1 ring-white/10 transition-transform duration-200 hover:scale-[1.03] hover:ring-white/60"
+          style={cvar(f.color, { background: 'color-mix(in srgb, var(--c) 78%, #15130f)' })}
+          className="relative flex h-32 w-64 shrink-0 snap-start flex-col justify-end overflow-hidden rounded-lg p-4 ring-inset transition hover:ring-2 hover:ring-fg"
         >
           {cover && (
             <div aria-hidden className="absolute top-3 -right-3 w-[92px] rotate-6">
@@ -204,7 +204,7 @@ function Collections() {
             </div>
           )}
           <div aria-hidden className="absolute inset-0 bg-linear-to-r from-black/45 to-transparent" />
-          <span className="display relative max-w-[62%] text-[22px] leading-none text-white">{f.name}</span>
+          <span className="display relative max-w-[62%] text-[21px] leading-none text-white [font-variation-settings:'wdth'_88]">{f.name}</span>
           <span className="relative mt-1 font-mono text-[11px] text-white/75">{plural(games.length, 'jogo', 'jogos')}</span>
         </Link>
       ))}
@@ -297,8 +297,8 @@ export function Home() {
             <Link
               key={c.id}
               to={consolePath(c.id)}
-              style={cvar(c.info.color, { background: 'linear-gradient(150deg, var(--c), color-mix(in srgb, var(--c) 40%, #0b0c12))' })}
-              className="relative flex h-24 w-44 shrink-0 snap-start flex-col justify-end rounded-xl p-3 ring-1 ring-white/10 transition-transform duration-200 hover:scale-[1.04] hover:ring-white/60"
+              style={cvar(c.info.color, { background: 'color-mix(in srgb, var(--c) 78%, #15130f)' })}
+              className="relative flex h-24 w-44 shrink-0 snap-start flex-col justify-end rounded-lg p-3 ring-inset transition hover:ring-2 hover:ring-fg"
             >
               <span className="absolute top-2.5 right-3 font-mono text-[11px] text-white/75">{c.games ? fmtNum(c.games.length) : '…'}</span>
               <span className="display text-2xl text-white">{c.info.short}</span>

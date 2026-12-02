@@ -20,10 +20,10 @@ export function Consoles() {
 
   return (
     <>
-      <PageHero eyebrow="Sua coleção" title="Qual console hoje?">
+      <PageHero title="Qual console hoje?" tag={consoles.length ? fmtNum(consoles.reduce((n, c) => n + (c.games?.length || 0), 0)) + ' jogos' : undefined}>
         {consoles.length ? (
           <>
-            <b>{consoles.length}</b> consoles · <b>{fmtNum(consoles.reduce((n, c) => n + (c.games?.length || 0), 0))}</b> jogos{loading && ' até agora'}
+            <b>{consoles.length} consoles</b> na estante{loading && ', e ainda chegando mais'}.
           </>
         ) : (
           'Lendo suas pastas no Drive…'

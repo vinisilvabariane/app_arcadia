@@ -1,5 +1,5 @@
 import { ChevronLeft, ChevronRight, Dices, Download, Folder, Gamepad2, Info } from 'lucide-react';
-import { Fragment, useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { FavButton } from '../components/FavButton';
 import { GameGrid } from '../components/GameGrid';
@@ -34,14 +34,18 @@ export function EmuHint({ console: c }: { console: GameConsole }) {
 }
 
 /** Destaque grande no topo da página do console. */
-function Billboard({ game: g, console: c, onShuffle }: { game: Game; console: GameConsole; onShuffle: () => void }) {
+function Billboard({ game: g, console: c, onShuffle, head }: { game: Game; console: GameConsole; onShuffle: () => void; head?: ReactNode }) {
   const bg = useBlurBg(g);
   const openGame = useUi((s) => s.openGame);
   return (
-    <section className="relative overflow-hidden">
-      <div aria-hidden className="absolute inset-0 bg-cover bg-center opacity-40" style={bg ? { backgroundImage: `url('${bg}')` } : { background: c.info.color }} />
-      <div aria-hidden className="absolute inset-0 bg-linear-to-b from-transparent to-ink" />
-      <div key={g.key} className="gutter relative flex animate-rise flex-col gap-6 py-8 sm:flex-row sm:items-center sm:gap-9 sm:py-12">
+    // o seletor (head) fica dentro, sobre o mesmo fundo; o recorte fica só no fundo pro painel dele não ser cortado
+    <section className="relative">
+      <div aria-hidden className="absolute inset-0 overflow-hidden">
+        <div className="absolute inset-0 bg-cover bg-center opacity-40" style={bg ? { backgroundImage: `url('${bg}')` } : { background: c.info.color }} />
+        <div className="absolute inset-0 bg-linear-to-b from-ink/60 via-transparent to-ink" />
+      </div>
+      {head}
+      <div key={g.key} className="gutter relative flex animate-rise flex-col gap-6 pt-3 pb-8 sm:flex-row sm:items-center sm:gap-9 sm:pt-4 sm:pb-12">
         <div className="w-36 shrink-0 sm:w-52">
           <Poster game={g} w={480} className="rounded-xl shadow-2xl shadow-black/70 ring-1 ring-white/15" />
         </div>
@@ -168,6 +172,7 @@ export function ConsolePage({ recomps = false }: { recomps?: boolean }) {
   );
 
   let top;
+  const isBillboard = !(isRecomps && !path.length) && !path.length;
   if (isRecomps && !path.length) {
     top = (
       <>
@@ -186,7 +191,7 @@ export function ConsolePage({ recomps = false }: { recomps?: boolean }) {
     const pt = c.ptbr ? [] : inside.filter((g) => isPtBr(g.base));
     top = (
       <>
-        <Billboard game={f} console={c} onShuffle={() => setFeatured(inside[rnd(inside.length)])} />
+        <Billboard game={f} console={c} onShuffle={() => setFeatured(inside[rnd(inside.length)])} head={chips} />
         {folders}
         <GameRail title="Em português" games={pt.slice(0, 30)} count={pt.length} />
       </>
@@ -231,7 +236,7 @@ export function ConsolePage({ recomps = false }: { recomps?: boolean }) {
 
   return (
     <>
-      {chips}
+      {!isBillboard && chips}
       {top}
       {direct.length > 0 && (
         <section className="gutter mt-10">

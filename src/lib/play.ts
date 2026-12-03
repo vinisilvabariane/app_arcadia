@@ -1,4 +1,4 @@
-import { DEV_ROM_URL, DRIVE_API_KEY, PLAY_CORES, type PlayCore } from '../data/play';
+import { DEV_ROM_URL, DRIVE_API_KEY, PLAY_CORES, isBiosFile, type PlayCore } from '../data/play';
 import type { Game } from '../types';
 import { isExtra } from './games';
 import { playSupported } from './playdb';
@@ -12,7 +12,7 @@ export const PLAY_ENABLED: boolean = (!!DRIVE_API_KEY || !!DEV_ROM_URL) && playS
     (console sem núcleo, pasta, DLC/update, ou a pasta RECOMPS, que não tem sigla de console). */
 export function playCore(g: Game | undefined): PlayCore | null {
   if (!PLAY_ENABLED || !g || g.folder || isExtra(g)) return null;
-  if (/^bios$/i.test(g.path[0] || '')) return null; // arquivo de BIOS não é jogo
+  if (/^bios$/i.test(g.path[0] || '') || isBiosFile(g.real || g.file)) return null; // arquivo de BIOS não é jogo
   const core = PLAY_CORES[g.short];
   if (!core || (core.biosFile && (g.real || g.file).toLowerCase() === core.biosFile)) return null;
   return core;

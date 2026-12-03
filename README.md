@@ -75,7 +75,7 @@ Funções para rodar à mão no editor:
 
 ### Jogar no navegador
 
-Jogos de NES, SNES, Game Boy/Color/Advance, Mega Drive, Master System, Game Gear, DS, PC Engine, Atari 2600, N64, PS1 e Neo Geo ganham o botão **Jogar**. Neo Geo usa o núcleo FBNeo e precisa do `neogeo.zip` (BIOS) na pasta do console. PS2 não tem núcleo no EmulatorJS. A ROM é buscada direto da API do Drive, guardada no navegador e rodada no [EmulatorJS](https://emulatorjs.org) dentro de um iframe (`public/player.html`).
+Jogos de NES, SNES, Game Boy/Color/Advance, Mega Drive, Master System, Game Gear, DS, PC Engine, Atari 2600/5200/7800, N64, PS1, Neo Geo, Arcade e MAME ganham o botão **Jogar**. Neo Geo e Arcade usam o núcleo FBNeo (Neo Geo precisa do `neogeo.zip` na pasta do console); MAME usa o MAME 2003-Plus, então romsets de versões novas podem não abrir. Arquivos de BIOS soltos na pasta (`[BIOS] ...`, `...bios.zip`) não ganham botão. PSP, PS2 e consoles mais novos não têm núcleo no EmulatorJS 4.2.3. A ROM é buscada direto da API do Drive, guardada no navegador e rodada no [EmulatorJS](https://emulatorjs.org) dentro de um iframe (`public/player.html`).
 
 A página **Jogar** (no menu) lista só os consoles que rodam; dentro de cada um, clicar na capa abre o jogo direto no emulador. "Continuar jogando" mostra o que está no cache.
 

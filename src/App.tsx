@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect } from 'react';
-import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { HashRouter, Navigate, Route, Routes, useParams } from 'react-router-dom';
 import { Layout } from './components/Layout';
 import { ConsolePage } from './pages/Console';
 import { Consoles } from './pages/Consoles';
@@ -18,6 +18,13 @@ const PlayPage = lazy(() => import('./pages/Play').then((m) => ({ default: m.Pla
 const PlayHub = lazy(() => import('./pages/PlayHub').then((m) => ({ default: m.PlayHub })));
 const CachePage = lazy(() => import('./pages/Cache').then((m) => ({ default: m.CachePage })));
 
+/* Uma tela nova por jogo: trocar de jogo direto pela URL não pode reaproveitar o emulador
+   (e a ROM) do jogo anterior. */
+function PlayByKey() {
+  const { key = '' } = useParams();
+  return <PlayPage key={key} />;
+}
+
 /* HashRouter (#/consoles): no GitHub Pages não existe servidor pra reescrever rotas,
    então o caminho fica depois do "#" e recarregar a página nunca dá 404. */
 export function App() {
@@ -35,7 +42,7 @@ export function App() {
           path="jogar/:key"
           element={
             <Suspense fallback={null}>
-              <PlayPage />
+              <PlayByKey />
             </Suspense>
           }
         />

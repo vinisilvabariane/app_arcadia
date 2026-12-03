@@ -45,7 +45,16 @@ export const PLAY_CORES: Record<string, PlayCore> = {
   PS1: { core: 'psx' },
   // FBNeo: precisa do neogeo.zip (BIOS) e do nome curto do arquivo (kof2002.zip)
   NEO: { core: 'arcade', biosFile: 'neogeo.zip' },
+  // FBNeo também: CPS1/CPS2 e afins, pelo nome curto (1942.zip)
+  ARC: { core: 'arcade' },
+  // MAME 2003-Plus: romsets de versões novas do MAME podem não abrir
+  MAME: { core: 'mame', experimental: true },
+  '5200': { core: 'atari5200', experimental: true },
+  '7800': { core: 'atari7800' },
 };
+
+/** Arquivo de BIOS solto na pasta do console ("[BIOS] Atari 7800.a78", "airlbios.zip"): não é jogo. */
+export const isBiosFile = (name: string): boolean => /\[bios\]|\bbios\b|bios\.zip$/i.test(name);
 
 const MB = 1024 * 1024;
 /** Limite padrão do cache de ROMs. */

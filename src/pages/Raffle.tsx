@@ -274,7 +274,7 @@ export function Raffle() {
         <button
           onClick={spin}
           disabled={!pool.length || phase === 'spinning'}
-          className="inline-flex h-16 items-center gap-3 rounded-2xl bg-fg px-9 font-display text-2xl font-extrabold text-ink border-[3px] border-fg shadow-[5px_5px_0_#111] transition hover:scale-105 hover:bg-white active:scale-95 disabled:pointer-events-none disabled:opacity-50"
+          className="inline-flex h-16 items-center gap-3 rounded-2xl bg-fg px-9 font-display text-2xl font-extrabold text-ink border-(length:--bw) border-edge shadow-(--sh-2) transition hover:scale-105 hover:opacity-85 active:scale-95 disabled:pointer-events-none disabled:opacity-50"
         >
           <Dices size={26} strokeWidth={2.2} className={phase === 'spinning' ? 'animate-spin' : ''} />
           {phase === 'spinning' ? 'Girando…' : winner ? 'Girar de novo' : 'Sortear'}
@@ -288,11 +288,11 @@ export function Raffle() {
         <div ref={result} className="gutter mt-8">
           <div className="mx-auto flex max-w-3xl animate-rise flex-col gap-6 rounded-2xl bg-ink-2 p-5 ring-1 ring-line sm:flex-row sm:p-7">
             <button onClick={() => openGame(winner.key)} aria-label={`Detalhes de ${winner.title}`} className="mx-auto w-40 shrink-0 sm:mx-0 sm:w-48">
-              <Poster game={winner} w={480} className="shadow-[6px_6px_0_#111]" />
+              <Poster game={winner} w={480} className="shadow-(--sh-3)" />
             </button>
             <div className="min-w-0 flex-1">
               <span className="sticker text-sm">Hoje você joga</span>
-              <div className="mt-3 text-sm font-semibold" style={{ color: `color-mix(in srgb, ${winner.color} 55%, white)` }}>
+              <div className="mt-3 text-sm font-semibold" style={{ color: `color-mix(in srgb, ${winner.color} 55%, var(--tint-mix))` }}>
                 {[winner.consoleName, ...winner.path].join(' / ')}
               </div>
               <h2 className="display mt-2 text-[clamp(30px,5vw,48px)]">{winner.title}</h2>

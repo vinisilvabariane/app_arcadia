@@ -20,7 +20,7 @@ export const GameCard = memo(function GameCard({ game: g, bare, play, className 
         <Link
           to={playPath(g)}
           aria-label={`Jogar ${g.title}, ${g.consoleName}`}
-          className="relative block w-full transition-transform duration-200 group-hover:-translate-y-1 group-hover:-rotate-2"
+          className="relative block w-full transition-transform duration-200 group-hover:-translate-y-1 group-hover:rotate-[calc(var(--tilt)*-2)]"
         >
           <Poster game={g} />
           <span aria-hidden className="absolute inset-0 grid place-items-center bg-black/45 opacity-0 transition group-focus-within:opacity-100 group-hover:opacity-100">
@@ -33,7 +33,7 @@ export const GameCard = memo(function GameCard({ game: g, bare, play, className 
         <button
           onClick={() => openGame(g.key)}
           aria-label={`${g.title}, ${g.consoleName}`}
-          className="block w-full transition-transform duration-200 group-hover:-translate-y-1 group-hover:-rotate-2"
+          className="block w-full transition-transform duration-200 group-hover:-translate-y-1 group-hover:rotate-[calc(var(--tilt)*-2)]"
         >
           <Poster game={g} />
         </button>

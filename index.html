@@ -16,11 +16,26 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- fontes de todos os temas: o navegador só baixa os arquivos das que a página usa -->
     <link
-      href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400..900&family=Red+Hat+Mono:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400..900&family=Red+Hat+Mono:wght@400;500&family=Anybody:wdth,wght@50..150,500..900&family=Schibsted+Grotesk:wght@400..800&family=Teko:wght@500..700&family=Chakra+Petch:wght@400;500;600;700&family=Jersey+10&family=Space+Mono:wght@400;700&family=Russo+One&family=Saira:wght@400..700&family=Fira+Sans:ital,wght@0,400;0,700;1,700&family=Fraunces:opsz,wght@9..144,600..900&family=Source+Serif+4:opsz,wght@8..60,400..700&display=swap"
       rel="stylesheet"
       crossorigin
     />
+    <!-- tema salvo (src/store/theme.ts), aplicado antes de desenhar pra não piscar o padrão -->
+    <script>
+      (function () {
+        // mesmas cores de "meta" do src/data/themes.ts
+        var metas = { locadora: '#15130f', fliperama: '#0b0716', cartucho: '#c4cfa1', '16bit': '#0a0a0d', lanhouse: '#0058ee', manual: '#f3ead7' };
+        try {
+          var t = localStorage.getItem('arc-tema');
+          if (t && metas[t]) {
+            document.documentElement.dataset.theme = t;
+            document.querySelector('meta[name="theme-color"]').setAttribute('content', metas[t]);
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

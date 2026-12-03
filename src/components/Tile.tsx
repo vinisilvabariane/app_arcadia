@@ -24,8 +24,8 @@ export function Tile({ to, color, covers = [], title, subtitle, count, corner, f
   return (
     <Link
       to={to}
-      style={cvar(color, { background: 'color-mix(in srgb, var(--c) 78%, #111111)' })}
-      className="group relative flex h-44 flex-col justify-end overflow-hidden border-[3px] border-fg p-4 shadow-[5px_5px_0_#111] transition hover:-translate-y-0.5 hover:shadow-[7px_7px_0_#111] sm:h-48"
+      style={cvar(color, { background: 'color-mix(in srgb, var(--c) 78%, var(--color-shade))' })}
+      className="group relative flex h-44 flex-col justify-end overflow-hidden border-(length:--bw) border-edge p-4 shadow-(--sh-2) transition hover:-translate-y-0.5 hover:shadow-(--sh-4) sm:h-48"
     >
       {covers.length > 0 && (
         <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 w-1/2 transition duration-300 group-hover:scale-105">
@@ -55,7 +55,7 @@ export function TileSkeletons({ n = 8 }: { n?: number }) {
   return (
     <>
       {Array.from({ length: n }, (_, i) => (
-        <div key={i} className="h-44 animate-pulse border-[3px] border-fg/20 bg-ink-3 sm:h-48" />
+        <div key={i} className="h-44 animate-pulse border-(length:--bw) border-edge/20 bg-ink-3 sm:h-48" />
       ))}
     </>
   );

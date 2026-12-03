@@ -57,10 +57,10 @@ export function GameModal() {
           <div aria-hidden className="absolute inset-0 bg-cover bg-center opacity-45" style={bg ? { backgroundImage: `url('${bg}')` } : { background: g.color }} />
           <div aria-hidden className="absolute inset-0 bg-linear-to-b from-ink-2/30 to-ink-2" />
           <div className="relative mx-auto w-40 shrink-0 sm:mx-0 sm:w-52">
-            <Poster game={g} w={480} badge className="shadow-[6px_6px_0_#111]" />
+            <Poster game={g} w={480} badge className="shadow-(--sh-3)" />
           </div>
           <div className="relative min-w-0 flex-1">
-            <div className="text-sm font-semibold" style={{ color: `color-mix(in srgb, ${g.color} 55%, white)` }}>
+            <div className="text-sm font-semibold" style={{ color: `color-mix(in srgb, ${g.color} 55%, var(--tint-mix))` }}>
               {[g.consoleName, ...g.path].join(' / ')}
             </div>
             <h2 className="display mt-2 text-[clamp(30px,5vw,48px)]">{g.title}</h2>

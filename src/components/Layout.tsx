@@ -9,6 +9,7 @@ import { useUi } from '../store/ui';
 import { GameModal } from './GameModal';
 import { InstallCard } from './InstallCard';
 import { Logo } from './Logo';
+import { ThemePicker } from './ThemePicker';
 
 /** tab = nome mais curto pra barra de baixo do celular, onde cada item tem pouco espaço */
 const NAV: { to: string; label: string; tab?: string; icon: LucideIcon; also?: string }[] = [
@@ -115,7 +116,7 @@ function SearchBox() {
         placeholder={scope.label ? 'Buscar em ' + scope.label : 'Buscar em todo o acervo'}
         aria-label={scope.label ? 'Buscar jogo em ' + scope.label : 'Buscar jogo'}
         autoComplete="off"
-        className="size-full rounded-md border-2 border-fg bg-ink pr-9 pl-9.5 text-sm outline-none transition placeholder:text-muted focus:bg-ink-2 [&::-webkit-search-cancel-button]:hidden"
+        className="size-full rounded-md border-2 border-edge bg-ink pr-9 pl-9.5 text-sm outline-none transition placeholder:text-muted focus:bg-ink-2 [&::-webkit-search-cancel-button]:hidden"
       />
       {scope.label ? (
         // bolinha da cor do console/franquia: avisa que a busca está restrita
@@ -141,11 +142,11 @@ function TopBar() {
   }, []);
 
   return (
-    <header className={'gutter sticky top-0 z-30 flex h-[68px] items-center gap-3 transition duration-300 ' + 'bg-ink border-b-4 border-fg'}>
+    <header className={'gutter sticky top-0 z-30 flex h-[68px] items-center gap-3 transition duration-300 ' + 'bg-ink border-b-4 border-edge'}>
       <Link to="/" aria-label="Arcádia, início" className="shrink-0">
         <Logo />
       </Link>
-      <nav aria-label="Principal" className="ml-2 hidden items-center gap-0.5 lg:flex">
+      <nav aria-label="Principal" className="ml-2 hidden items-center gap-0.5 xl:flex">
         {NAV.map((n) => {
           const on = isActive(n);
           return (
@@ -162,6 +163,7 @@ function TopBar() {
         })}
       </nav>
       <SearchBox />
+      <ThemePicker />
       {PLAY_ENABLED && (
         <Link
           to="/cache"
@@ -189,7 +191,7 @@ function TopBar() {
 function TabBar() {
   const isActive = useNavActive();
   return (
-    <nav aria-label="Principal" className="fixed inset-x-0 bottom-0 z-30 flex border-t-4 border-fg bg-ink pb-[env(safe-area-inset-bottom)] lg:hidden">
+    <nav aria-label="Principal" className="fixed inset-x-0 bottom-0 z-30 flex border-t-4 border-edge bg-ink pb-[env(safe-area-inset-bottom)] xl:hidden">
       {NAV.map((n) => {
         const on = isActive(n);
         return (
@@ -214,7 +216,7 @@ function Toast() {
   }, [msg]);
   if (!msg || !shown) return null;
   return (
-    <div key={msg.id} role="status" className="fixed bottom-24 left-1/2 z-[60] -translate-x-1/2 animate-rise rounded-full bg-fg px-5 py-2.5 text-sm font-bold text-ink shadow-2xl lg:bottom-8">
+    <div key={msg.id} role="status" className="fixed bottom-24 left-1/2 z-[60] -translate-x-1/2 animate-rise rounded-full bg-fg px-5 py-2.5 text-sm font-bold text-ink shadow-2xl xl:bottom-8">
       {msg.text}
     </div>
   );
@@ -252,7 +254,7 @@ function ErrorBox({ message }: { message: string | null }) {
           Confira se o Apps Script está publicado e se o <code className="font-mono">ROOT_FOLDER_ID</code> no <code className="font-mono">Code.gs</code> está certo.
         </p>
         {message && <p className="mt-2 font-mono text-xs text-muted">{message}</p>}
-        <button onClick={() => load()} className="mt-4 rounded-lg bg-fg px-4 py-2 text-sm font-bold text-ink hover:bg-white">
+        <button onClick={() => load()} className="mt-4 rounded-lg bg-fg px-4 py-2 text-sm font-bold text-ink hover:opacity-85">
           Tentar de novo
         </button>
       </div>
@@ -277,7 +279,7 @@ export function Layout() {
       {/* brilho da cor do console no topo da página */}
       <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[70vh] bg-[radial-gradient(80%_60%_at_20%_0%,color-mix(in_srgb,var(--tint)_22%,transparent),transparent_70%)]" />
       <TopBar />
-      <main className="relative pb-28 lg:pb-16">{status === 'error' ? <ErrorBox message={error} /> : <Outlet />}</main>
+      <main className="relative pb-28 xl:pb-16">{status === 'error' ? <ErrorBox message={error} /> : <Outlet />}</main>
       <TabBar />
       <GameModal />
       <InstallCard />

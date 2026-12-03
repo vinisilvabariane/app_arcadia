@@ -14,7 +14,7 @@ function EmuCard({ emu: e, mine, wide }: { emu: Emulator; mine: Record<string, s
       <div aria-hidden className="absolute inset-x-0 top-0 h-1 bg-(--c)" />
       <div className="relative">
         <div className="display text-3xl">{e.name}</div>
-        <div className="mt-1 text-[13px] font-semibold text-[color-mix(in_srgb,var(--c)_55%,white)]">{e.for}</div>
+        <div className="mt-1 text-[13px] font-semibold text-[color-mix(in_srgb,var(--c)_55%,var(--tint-mix))]">{e.for}</div>
       </div>
       <p className="relative text-sm leading-relaxed text-fg/75">{e.desc}</p>
       <div className="relative flex flex-wrap gap-1">
@@ -32,7 +32,7 @@ function EmuCard({ emu: e, mine, wide }: { emu: Emulator; mine: Record<string, s
       </div>
       <div className="relative mt-auto flex items-center justify-between gap-3 pt-1">
         <span className="font-mono text-[11px] text-muted">{e.os}</span>
-        <a href={e.url} target="_blank" rel="noopener" className="inline-flex h-9 shrink-0 items-center gap-1 rounded-lg bg-fg px-3 text-[13px] font-bold text-ink transition hover:bg-white">
+        <a href={e.url} target="_blank" rel="noopener" className="inline-flex h-9 shrink-0 items-center gap-1 rounded-lg bg-fg px-3 text-[13px] font-bold text-ink transition hover:opacity-85">
           Site oficial
           <ArrowUpRight size={15} strokeWidth={2.6} />
         </a>

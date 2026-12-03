@@ -38,14 +38,14 @@ function Billboard({ game: g, console: c, onShuffle, head }: { game: Game; conso
   const openGame = useUi((s) => s.openGame);
   return (
     // o seletor (head) fica dentro, sobre o mesmo fundo; o recorte fica só no fundo pro painel dele não ser cortado
-    <section className="relative border-b-4 border-fg">
+    <section className="relative border-b-4 border-edge">
       <div aria-hidden className="absolute inset-0 overflow-hidden">
-        <div className="absolute inset-0" style={{ background: `color-mix(in srgb, ${c.info.color} 16%, white)` }} />
+        <div className="absolute inset-0" style={{ background: `color-mix(in srgb, ${c.info.color} 16%, var(--color-ink))` }} />
       </div>
       {head}
       <div key={g.key} className="gutter relative flex animate-rise flex-col gap-6 pt-3 pb-8 sm:flex-row sm:items-center sm:gap-9 sm:pt-4 sm:pb-12">
         <div className="w-36 shrink-0 sm:w-52">
-          <Poster game={g} w={480} className="-rotate-2 shadow-[6px_6px_0_#111]" />
+          <Poster game={g} w={480} className="rotate-[calc(var(--tilt)*-2)] shadow-(--sh-3)" />
         </div>
         <div className="min-w-0">
           <span className="sticker text-sm">Destaque de {c.name.trim()}</span>

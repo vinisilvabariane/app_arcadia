@@ -39,7 +39,7 @@ export function InstallCard() {
   return (
     <aside
       aria-label="Instalar o Arcádia"
-      className="fixed inset-x-3 bottom-[calc(76px+env(safe-area-inset-bottom))] z-40 mx-auto max-w-sm animate-rise rounded-2xl bg-ink-3 p-4 shadow-[0_18px_50px_-12px_#000] ring-1 ring-line lg:inset-x-auto lg:right-6 lg:bottom-6 lg:mx-0"
+      className="fixed inset-x-3 bottom-[calc(76px+env(safe-area-inset-bottom))] z-40 mx-auto max-w-sm animate-rise rounded-2xl bg-ink-3 p-4 shadow-[0_18px_50px_-12px_#000] ring-1 ring-line xl:inset-x-auto xl:right-6 xl:bottom-6 xl:mx-0"
     >
       <div className="flex items-start gap-3">
         <img src={import.meta.env.BASE_URL + 'icons/icon-192.png'} alt="" width={44} height={44} className="size-11 shrink-0" />

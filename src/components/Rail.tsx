@@ -21,12 +21,12 @@ interface RailProps {
 export function Rail({ title, count, more, moreLabel = 'Ver tudo', className = 'mt-10', shelf, children }: RailProps) {
   const rail = useRef<HTMLDivElement>(null);
   const scroll = (dir: number) => rail.current?.scrollBy({ left: rail.current.clientWidth * 0.85 * dir, behavior: 'smooth' });
-  const arrow = 'absolute top-[38%] z-10 hidden size-11 -translate-y-1/2 place-items-center rounded-full border-2 border-fg bg-ink text-fg shadow-[3px_3px_0_#111] transition hover:scale-110 hover:bg-ink-3 group-hover/rail:grid [@media(hover:none)]:!hidden';
+  const arrow = 'absolute top-[38%] z-10 hidden size-11 -translate-y-1/2 place-items-center rounded-full border-2 border-edge bg-ink text-fg shadow-(--sh-1) transition hover:scale-110 hover:bg-ink-3 group-hover/rail:grid [@media(hover:none)]:!hidden';
 
   return (
     <section className={className + ' [contain-intrinsic-size:auto_340px] [content-visibility:auto]'}>
       <div className="group/head gutter mb-3 flex items-baseline gap-3">
-        <h3 className="-skew-x-6 bg-tag px-3 pt-1.5 pb-1 font-display text-lg leading-none whitespace-nowrap text-white uppercase sm:text-2xl">{title}</h3>
+        <h3 className="plate px-3 pt-1.5 pb-1 text-lg whitespace-nowrap sm:text-2xl">{title}</h3>
         {count != null && <span className="font-mono text-xs text-muted">{fmtNum(count)}</span>}
         {more && (
           <Link to={more} className="inline-flex items-center gap-0.5 text-[13px] font-semibold text-tint-hi opacity-0 transition group-hover/head:opacity-100 hover:underline focus-visible:opacity-100 [@media(hover:none)]:ml-auto [@media(hover:none)]:opacity-100">
@@ -77,7 +77,7 @@ export function GameRail({ games, play, ...rest }: Omit<RailProps, 'children'> &
         ? games.map((g) => <GameCard key={g.key} game={g} play={play} className={CARD_W} />)
         : Array.from({ length: 8 }, (_, i) => (
             <div key={i} className={CARD_W}>
-              <div className="aspect-[3/4] animate-pulse border-[3px] border-fg/20 bg-ink-3" />
+              <div className="aspect-[3/4] animate-pulse border-(length:--bw) border-edge/20 bg-ink-3" />
             </div>
           ))}
     </Rail>

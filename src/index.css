@@ -2,8 +2,10 @@
 
 /* ---------- tema ---------- */
 @theme {
-  /* revista de games dos anos 90: papel branco, tinta preta e o vermelho das chamadas.
-     (os nomes "ink" ficaram: ink = papel, fg = tinta) */
+  /* Tema padrão "Detonado": revista de games dos anos 90, papel branco, tinta preta e o
+     vermelho das chamadas. Os outros temas (mais abaixo, em [data-theme]) trocam estas
+     mesmas variáveis. Nomes: ink = fundo, fg = texto, edge = moldura das capas e botões,
+     shade = cor escura misturada nos cartões e sombras, tag = tarja de chamada. */
   --color-ink: #ffffff;
   --color-ink-2: #f1f1ee;
   --color-ink-3: #e3e3df;
@@ -11,6 +13,9 @@
   --color-fg: #111111;
   --color-muted: #5b5b57;
   --color-tag: #e3001b;
+  --color-on-tag: #ffffff;
+  --color-edge: #111111;
+  --color-shade: #111111;
   --color-heart: #ff5470;
 
   --font-display: 'Anton', 'Archivo', Impact, sans-serif;
@@ -47,21 +52,268 @@
 /* --tint é a cor do console/página atual: muda em tempo real (ver useTint) */
 @theme inline {
   --color-tint: var(--tint);
-  /* versão clara do tint, pra texto (cores de console escuras somem no fundo preto) */
-  --color-tint-hi: color-mix(in srgb, var(--tint) 70%, black);
+  /* tint ajustado pra virar texto legível no fundo do tema (escurece no claro, clareia no escuro) */
+  --color-tint-hi: color-mix(in srgb, var(--tint) 70%, var(--tint-mix));
 }
 
+/* ---------- forma de cada tema ----------
+   --sh-1..5  sombras (de botão pequeno até a capa do destaque)
+   --bw       espessura da moldura das capas e cartões
+   --skew     inclinação das chamadas      --tilt  quanto as capas "entortam" (1deg = revista)
+   --display-*  como as chamadas são escritas */
 :root {
   --tint: #e8a33d;
+  --tint-mix: black;
+  --sh-1: 3px 3px 0 var(--color-shade);
+  --sh-2: 5px 5px 0 var(--color-shade);
+  --sh-3: 6px 6px 0 var(--color-shade);
+  --sh-4: 7px 7px 0 var(--color-shade);
+  --sh-5: 10px 10px 0 var(--color-shade);
+  --bw: 3px;
+  --skew: -6deg;
+  --tilt: 1deg;
+  --display-case: uppercase;
+  --display-weight: 400;
+  --display-lh: 0.92;
+  --display-track: 0.005em;
+  --display-stretch: normal;
+  --display-shadow: none;
+  /* fundo das placas de fileira e das tarjas (pode ser degradê) */
+  --plate-bg: var(--color-tag);
+  --sticker-bg: var(--color-tag);
+  /* textura por cima do fundo da página (grade, pontos de impressão) */
+  --page-pattern: none;
+  --page-pattern-size: auto;
+  --scroll-thumb: #9a9a95;
+  color-scheme: light;
+}
+
+/* Locadora: fita VHS à noite. Carvão quente, etiqueta de papel e o amarelo do preço. */
+:root[data-theme='locadora'] {
+  --color-ink: #15130f;
+  --color-ink-2: #1f1c17;
+  --color-ink-3: #2a2620;
+  --color-line: #3a342c;
+  --color-fg: #f3ede0;
+  --color-muted: #a39a89;
+  --color-tag: #ffcc33;
+  --color-on-tag: #15130f;
+  --color-edge: #4a4236;
+  --color-shade: #0b0a08;
+  --font-display: 'Anybody', 'Schibsted Grotesk', system-ui, sans-serif;
+  --font-sans: 'Schibsted Grotesk', system-ui, sans-serif;
+  --radius-sm: 0.3rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.7rem;
+  --tint-mix: white;
+  --sh-1: 0 4px 12px -4px #000;
+  --sh-2: 0 10px 24px -10px #000;
+  --sh-3: 0 14px 30px -12px #000;
+  --sh-4: 0 16px 34px -12px #000;
+  --sh-5: 0 24px 50px -16px #000;
+  --bw: 2px;
+  --skew: 0deg;
+  --tilt: 0.5deg;
+  --display-case: none;
+  --display-weight: 850;
+  --display-lh: 0.95;
+  --display-track: -0.01em;
+  --display-stretch: 70%;
+  --scroll-thumb: #4a4236;
+  color-scheme: dark;
+}
+
+/* Fliperama: salão de arcade no escuro. Roxo quase preto, molduras ciano e brilho neon. */
+:root[data-theme='fliperama'] {
+  --color-ink: #0b0716;
+  --color-ink-2: #150e29;
+  --color-ink-3: #20163b;
+  --color-line: #3b2a66;
+  --color-fg: #f4eeff;
+  --color-muted: #a497c7;
+  --color-tag: #ff2bd6;
+  --color-on-tag: #12021a;
+  --color-edge: #22e6ff;
+  --color-shade: #06030d;
+  --font-display: 'Teko', 'Chakra Petch', system-ui, sans-serif;
+  --font-sans: 'Chakra Petch', system-ui, sans-serif;
+  --radius-sm: 0.15rem;
+  --radius-md: 0.25rem;
+  --radius-lg: 0.35rem;
+  --tint-mix: white;
+  --sh-1: 0 0 10px -2px #ff2bd6aa;
+  --sh-2: 0 0 18px -4px #22e6ffaa;
+  --sh-3: 0 0 24px -4px #ff2bd6aa;
+  --sh-4: 0 0 26px -2px #22e6ffcc;
+  --sh-5: 0 0 40px -6px #ff2bd6;
+  --bw: 2px;
+  --skew: 0deg;
+  --tilt: 0deg;
+  --display-case: uppercase;
+  --display-weight: 600;
+  --display-lh: 0.85;
+  --display-track: 0.02em;
+  --scroll-thumb: #3b2a66;
+  color-scheme: dark;
+}
+
+/* Cartucho: tela verde do portátil de 1989. Quatro tons de verde e letra de pixel. */
+:root[data-theme='cartucho'] {
+  --color-ink: #c4cfa1;
+  --color-ink-2: #b2bf8a;
+  --color-ink-3: #9dab73;
+  --color-line: #306230;
+  --color-fg: #0f380f;
+  --color-muted: #3d5e26;
+  --color-tag: #306230;
+  --color-on-tag: #c4cfa1;
+  --color-edge: #0f380f;
+  --color-shade: #0f380f;
+  --font-display: 'Jersey 10', 'Space Mono', monospace;
+  --font-sans: 'Space Mono', ui-monospace, monospace;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --radius-2xl: 0;
+  --sh-1: 3px 3px 0 var(--color-shade);
+  --sh-2: 4px 4px 0 var(--color-shade);
+  --sh-3: 6px 6px 0 var(--color-shade);
+  --sh-4: 6px 6px 0 var(--color-shade);
+  --sh-5: 8px 8px 0 var(--color-shade);
+  --bw: 3px;
+  --skew: 0deg;
+  --tilt: 0deg;
+  --display-case: uppercase;
+  --display-weight: 400;
+  --display-lh: 0.85;
+  --display-track: 0.01em;
+  --scroll-thumb: #306230;
+  color-scheme: light;
+}
+
+/* 16-bit: caixa de jogo dos anos 90. Preto com grade, faixa vermelha e chamadas em itálico. */
+:root[data-theme='16bit'] {
+  --color-ink: #0a0a0d;
+  --color-ink-2: #15151b;
+  --color-ink-3: #202029;
+  --color-line: #33333f;
+  --color-fg: #f3f3f6;
+  --color-muted: #9b9bab;
+  --color-tag: #e10600;
+  --color-on-tag: #ffffff;
+  --color-edge: #4a4a57;
+  --color-shade: #000000;
+  --font-display: 'Russo One', 'Saira', system-ui, sans-serif;
+  --font-sans: 'Saira', system-ui, sans-serif;
+  --radius-sm: 0.1rem;
+  --radius-md: 0.15rem;
+  --radius-lg: 0.2rem;
+  --radius-xl: 0.25rem;
+  --radius-2xl: 0.3rem;
+  --tint-mix: white;
+  --sh-1: 3px 3px 0 #e10600;
+  --sh-2: 4px 4px 0 #e10600;
+  --sh-3: 6px 6px 0 #e10600;
+  --sh-4: 6px 6px 0 #e10600;
+  --sh-5: 9px 9px 0 #e10600;
+  --bw: 2px;
+  --skew: -10deg;
+  --tilt: 0deg;
+  --display-case: uppercase;
+  --display-weight: 400;
+  --display-lh: 0.95;
+  --display-track: 0.01em;
+  --display-shadow: 3px 3px 0 #e10600;
+  --plate-bg: linear-gradient(90deg, #e10600 0 70%, #ff5a1f);
+  --page-pattern: linear-gradient(#ffffff0a 1px, transparent 1px), linear-gradient(90deg, #ffffff0a 1px, transparent 1px);
+  --page-pattern-size: 32px 32px;
+  --scroll-thumb: #33333f;
+  color-scheme: dark;
+}
+
+/* Lan House: computador de 2003. Janelas bege, barra de título azul e o botão verde de Iniciar. */
+:root[data-theme='lanhouse'] {
+  --color-ink: #dbe6f6;
+  --color-ink-2: #ffffff;
+  --color-ink-3: #ece9d8;
+  --color-line: #7f9db9;
+  --color-fg: #0b1a33;
+  --color-muted: #4b5b77;
+  --color-tag: #2f8a1f;
+  --color-on-tag: #ffffff;
+  --color-edge: #0054e3;
+  --color-shade: #0a2a66;
+  --font-display: 'Trebuchet MS', 'Fira Sans', system-ui, sans-serif;
+  --font-sans: Tahoma, Verdana, 'Fira Sans', system-ui, sans-serif;
+  --radius-sm: 0.2rem;
+  --radius-md: 0.35rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.6rem;
+  --radius-2xl: 0.7rem;
+  --sh-1: 1px 2px 4px #0a2a6640;
+  --sh-2: 2px 3px 8px #0a2a6650;
+  --sh-3: 3px 4px 12px #0a2a6655;
+  --sh-4: 3px 5px 14px #0a2a6660;
+  --sh-5: 5px 8px 20px #0a2a6660;
+  --bw: 2px;
+  --skew: 0deg;
+  --tilt: 0deg;
+  --display-case: none;
+  --display-weight: 700;
+  --display-lh: 1;
+  --display-track: -0.01em;
+  --plate-bg: linear-gradient(180deg, #3d95ff 0%, #0058ee 14%, #0050e6 80%, #003dc9 100%);
+  --sticker-bg: linear-gradient(180deg, #6cc35a 0%, #3c9a2b 45%, #2f8a1f 100%);
+  --scroll-thumb: #7f9db9;
+  color-scheme: light;
+}
+
+/* Manual: encarte de instruções do cartucho. Papel creme, tinta marrom e títulos com serifa. */
+:root[data-theme='manual'] {
+  --color-ink: #f3ead7;
+  --color-ink-2: #ebe0c8;
+  --color-ink-3: #dfd2b4;
+  --color-line: #8a7a5c;
+  --color-fg: #2b2118;
+  --color-muted: #6b5a45;
+  --color-tag: #a8261d;
+  --color-on-tag: #f6eddb;
+  --color-edge: #2b2118;
+  --color-shade: #2b2118;
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-sans: 'Source Serif 4', Georgia, serif;
+  --radius-sm: 0.1rem;
+  --radius-md: 0.15rem;
+  --radius-lg: 0.2rem;
+  --radius-xl: 0.25rem;
+  --radius-2xl: 0.3rem;
+  --sh-1: 0 1px 0 #2b211833, 0 2px 4px -2px #2b211840;
+  --sh-2: 0 2px 0 #2b211826, 0 6px 12px -6px #2b211866;
+  --sh-3: 0 2px 0 #2b211826, 0 10px 18px -8px #2b211866;
+  --sh-4: 0 2px 0 #2b211826, 0 12px 20px -8px #2b211870;
+  --sh-5: 0 3px 0 #2b211826, 0 18px 30px -12px #2b211870;
+  --bw: 1px;
+  --skew: 0deg;
+  --tilt: 0.4deg;
+  --display-case: none;
+  --display-weight: 800;
+  --display-lh: 0.98;
+  --display-track: -0.02em;
+  --page-pattern: radial-gradient(#2b21180d 1px, transparent 1.2px);
+  --page-pattern-size: 5px 5px;
+  --scroll-thumb: #8a7a5c;
   color-scheme: light;
 }
 
 @layer base {
   html {
     background: var(--color-ink);
+    background-image: var(--page-pattern);
+    background-size: var(--page-pattern-size);
     color: var(--color-fg);
     font-family: var(--font-sans);
-    scrollbar-color: #9a9a95 transparent;
+    scrollbar-color: var(--scroll-thumb) transparent;
   }
   body {
     overflow-x: hidden;
@@ -88,28 +340,44 @@
   padding-inline: clamp(16px, 4vw, 64px);
 }
 
-/* chamada de revista: alta, condensada, em maiúsculas e meio inclinada */
+/* chamada (títulos grandes): o jeito de escrever vem do tema */
 @utility display {
   font-family: var(--font-display);
-  font-weight: 400;
-  text-transform: uppercase;
-  line-height: 0.92;
-  letter-spacing: 0.005em;
-  transform: skewX(-6deg);
+  font-weight: var(--display-weight);
+  font-stretch: var(--display-stretch);
+  text-transform: var(--display-case);
+  line-height: var(--display-lh);
+  letter-spacing: var(--display-track);
+  transform: skewX(var(--skew));
+  text-shadow: var(--display-shadow);
 }
 
-/* tarja vermelha de chamada ("Destaque", "Hoje você joga"), colada torta */
+/* placa com o nome da fileira ("Top 10 do dia", "Coleções") */
+@utility plate {
+  background: var(--plate-bg);
+  color: var(--color-on-tag);
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-stretch: var(--display-stretch);
+  text-transform: var(--display-case);
+  line-height: 1;
+  transform: skewX(var(--skew));
+  border-radius: var(--radius-sm);
+}
+
+/* tarja de chamada ("Destaque", "Hoje você joga"), colada torta */
 @utility sticker {
   display: inline-block;
   padding: 0.25em 0.6em 0.2em;
-  background: var(--color-tag);
-  color: #fff;
+  background: var(--sticker-bg);
+  color: var(--color-on-tag);
   font-family: var(--font-sans);
   font-weight: 900;
   line-height: 1;
   text-transform: uppercase;
   white-space: nowrap;
-  rotate: -3deg;
+  rotate: calc(var(--tilt) * -3);
+  border-radius: var(--radius-sm);
 }
 
 /* selo redondo de capa de revista (posição no Top 10) */
@@ -117,12 +385,13 @@
   display: grid;
   place-items: center;
   border-radius: 9999px;
-  border: 3px solid var(--color-fg);
+  border: 3px solid var(--color-edge);
   background: var(--color-tag);
-  color: #fff;
+  color: var(--color-on-tag);
   font-family: var(--font-display);
   line-height: 1;
-  rotate: -12deg;
+  rotate: calc(var(--tilt) * -12);
+  box-shadow: var(--sh-1);
 }
 
 @utility no-scrollbar {

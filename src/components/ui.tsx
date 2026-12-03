@@ -5,11 +5,11 @@ import type { SortKey } from '../types';
 /* Peças pequenas reaproveitadas pelas páginas. */
 
 const btnBase =
-  'inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-md px-4 text-sm font-bold whitespace-nowrap border-2 border-fg shadow-[3px_3px_0_#111] transition active:translate-x-[2px] active:translate-y-[2px] active:shadow-none disabled:opacity-40 disabled:pointer-events-none';
+  'inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-md px-4 text-sm font-bold whitespace-nowrap border-2 border-edge shadow-(--sh-1) transition active:translate-x-[2px] active:translate-y-[2px] active:shadow-none disabled:opacity-40 disabled:pointer-events-none';
 /** botão principal (Baixar) */
-export const btnPlay = btnBase + ' bg-fg text-ink hover:bg-[#333]';
+export const btnPlay = btnBase + ' bg-fg text-ink hover:opacity-85';
 /** botão "Jogar": na cor da página, pra não brigar com o Baixar */
-export const btnGo = btnBase + ' bg-tag text-white hover:brightness-110';
+export const btnGo = btnBase + ' bg-tag text-on-tag hover:brightness-110';
 /** botão secundário */
 export const btnSoft = btnBase + ' bg-ink text-fg hover:bg-ink-2';
 
@@ -27,7 +27,7 @@ export function PageHero({ eyebrow, title, tag, children }: { eyebrow?: string; 
       {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
       <h1 className="display mt-2 mb-4 text-[clamp(52px,9vw,124px)]">
         {title}
-        {tag && <span className="sticker ml-4 -translate-y-[.8em] skew-x-6 align-middle text-[clamp(13px,1.4vw,17px)]">{tag}</span>}
+        {tag && <span className="sticker ml-4 -translate-y-[.8em] skew-x-[calc(var(--skew)*-1)] align-middle text-[clamp(13px,1.4vw,17px)]">{tag}</span>}
       </h1>
       {children && <p className="max-w-[60ch] text-base leading-relaxed text-muted [&_b]:font-semibold [&_b]:text-fg">{children}</p>}
     </section>
@@ -47,7 +47,7 @@ export function SectionHead({ title, note, children }: { title?: string; note?: 
 /** Grupo de botões "um ligado por vez" (ordenação). */
 export function Segmented<T extends string>({ value, onChange, options, label }: { value: T; onChange: (v: T) => void; options: [T, string][]; label: string }) {
   return (
-    <div role="group" aria-label={label} className="inline-flex rounded-md border-2 border-fg bg-ink p-0.5">
+    <div role="group" aria-label={label} className="inline-flex rounded-md border-2 border-edge bg-ink p-0.5">
       {options.map(([v, text]) => (
         <button
           key={v}
@@ -74,11 +74,11 @@ export function SortTabs() {
 }
 
 export function EmptyBox({ children }: { children: ReactNode }) {
-  return <div className="rounded-md border-2 border-dashed border-fg/40 px-6 py-12 text-center text-muted [&_b]:text-fg">{children}</div>;
+  return <div className="rounded-md border-2 border-dashed border-edge/40 px-6 py-12 text-center text-muted [&_b]:text-fg">{children}</div>;
 }
 
 export function Tag({ children }: { children: ReactNode }) {
-  return <span className="rounded-sm border border-fg/30 px-2 py-0.5 text-xs font-semibold text-fg">{children}</span>;
+  return <span className="rounded-sm border border-edge/30 px-2 py-0.5 text-xs font-semibold text-fg">{children}</span>;
 }
 
 export function PtFlag({ className = '' }: { className?: string }) {

@@ -63,7 +63,9 @@ export const useSocial = create<SocialState>((set, get) => {
       if (!get().me || get().status === 'loading' || (get().status === 'ok' && !force)) return;
       set({ status: 'loading', error: '' });
       try {
-        const d: FeedData = await api.feed();
+        const raw: FeedData | Review[] = await api.feed();
+        // Apps Script antigo manda só a lista de avaliações: mostra elas, sem curtidas nem comentários
+        const d: FeedData = Array.isArray(raw) ? { avaliacoes: raw, curtidas: [], comentarios: [] } : raw;
         const likes: Record<string, string[]> = {};
         d.curtidas.forEach((l) => (likes[l.post] ||= []).push(l.nick));
         set({ reviews: d.avaliacoes, likes, comments: group(d.comentarios), status: 'ok' });

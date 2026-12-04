@@ -13,9 +13,8 @@ import { ThemePicker } from './ThemePicker';
 import { UserMenu } from './UserMenu';
 
 /** tab = nome mais curto pra barra de baixo do celular, onde cada item tem pouco espaço;
-    bar = nome só da barra de baixo (quando nem o curto cabe lá);
     noTab = só no menu de cima (computador), fora da barra de baixo */
-const NAV: { to: string; label: string; tab?: string; bar?: string; noTab?: boolean; icon: LucideIcon; also?: string }[] = [
+const NAV: { to: string; label: string; tab?: string; noTab?: boolean; icon: LucideIcon; also?: string }[] = [
   { to: '/', label: 'Início', icon: Home },
   { to: '/consoles', label: 'Consoles', icon: LayoutGrid, also: '/console/' },
   // só com o "Jogar no navegador" ligado (chave de API do Drive)
@@ -24,7 +23,7 @@ const NAV: { to: string; label: string; tab?: string; bar?: string; noTab?: bool
   // ports de PC: não rodam no celular
   { to: '/recomps', label: 'Recomps', icon: Monitor, noTab: true },
   { to: '/minha-lista', label: 'Minha lista', tab: 'Lista', icon: Heart },
-  { to: '/comunidade', label: 'Comunidade', bar: 'Galera', icon: Users, also: '/perfil/' },
+  { to: '/comunidade', label: 'Comunidade', icon: Users, also: '/perfil/' },
   { to: '/sortear', label: 'Sortear', icon: Dices },
   { to: '/emuladores', label: 'Emuladores', tab: 'Emular', icon: Gamepad2 },
 ];
@@ -182,9 +181,9 @@ function TabBar() {
       {NAV.filter((n) => !n.noTab).map((n) => {
         const on = isActive(n);
         return (
-          <NavLink key={n.to} to={n.to} className={'flex min-w-0 flex-1 flex-col items-center gap-1 px-0.5 py-2.5 text-[10px] font-semibold tracking-tight transition ' + (on ? 'text-fg' : 'text-muted')}>
+          <NavLink key={n.to} to={n.to} className={'flex min-w-0 flex-auto flex-col items-center gap-1 px-0.5 py-2.5 text-[10px] font-semibold tracking-tight transition ' + (on ? 'text-fg' : 'text-muted')}>
             <n.icon size={20} strokeWidth={2.2} className={on ? 'text-tag' : ''} />
-            <span className="max-w-full truncate">{n.bar || n.tab || n.label}</span>
+            <span className="max-w-full truncate">{n.tab || n.label}</span>
           </NavLink>
         );
       })}

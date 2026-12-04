@@ -1,6 +1,5 @@
 import { useState, type FormEvent } from 'react';
 import { Logo } from '../components/Logo';
-import { ThemePicker } from '../components/ThemePicker';
 import { btnGo } from '../components/ui';
 import { USE_MOCK } from '../lib/api';
 import { useSocial } from '../store/social';
@@ -32,12 +31,11 @@ export function LoginScreen() {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <div className="gutter flex h-[68px] items-center justify-between border-b-4 border-edge">
-        <Logo />
-        <ThemePicker />
-      </div>
       <main className="gutter flex flex-1 items-center justify-center py-10">
         <form onSubmit={submit} className="w-full max-w-sm animate-rise">
+          <div className="mb-8">
+            <Logo />
+          </div>
           <h1 className="display text-[clamp(44px,12vw,72px)]">{novo ? 'Criar conta' : 'Entrar'}</h1>
           <p className="mt-2 mb-6 text-sm leading-relaxed text-muted">
             {novo

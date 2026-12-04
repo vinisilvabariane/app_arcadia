@@ -11,14 +11,16 @@ import { InstallCard } from './InstallCard';
 import { Logo } from './Logo';
 import { ThemePicker } from './ThemePicker';
 
-/** tab = nome mais curto pra barra de baixo do celular, onde cada item tem pouco espaço */
-const NAV: { to: string; label: string; tab?: string; icon: LucideIcon; also?: string }[] = [
+/** tab = nome mais curto pra barra de baixo do celular, onde cada item tem pouco espaço;
+    noTab = só no menu de cima (computador), fora da barra de baixo */
+const NAV: { to: string; label: string; tab?: string; noTab?: boolean; icon: LucideIcon; also?: string }[] = [
   { to: '/', label: 'Início', icon: Home },
   { to: '/consoles', label: 'Consoles', icon: LayoutGrid, also: '/console/' },
   // só com o "Jogar no navegador" ligado (chave de API do Drive)
   ...(PLAY_ENABLED ? [{ to: '/jogar', label: 'Jogar', icon: Play }] : []),
   { to: '/franquias', label: 'Franquias', icon: Layers, also: '/franquia/' },
-  { to: '/recomps', label: 'Recomps', icon: Monitor },
+  // ports de PC: não rodam no celular
+  { to: '/recomps', label: 'Recomps', icon: Monitor, noTab: true },
   { to: '/minha-lista', label: 'Minha lista', tab: 'Lista', icon: Heart },
   { to: '/sortear', label: 'Sortear', icon: Dices },
   { to: '/emuladores', label: 'Emuladores', tab: 'Emular', icon: Gamepad2 },
@@ -192,7 +194,7 @@ function TabBar() {
   const isActive = useNavActive();
   return (
     <nav aria-label="Principal" className="fixed inset-x-0 bottom-0 z-30 flex border-t-4 border-edge bg-ink pb-[env(safe-area-inset-bottom)] xl:hidden">
-      {NAV.map((n) => {
+      {NAV.filter((n) => !n.noTab).map((n) => {
         const on = isActive(n);
         return (
           <NavLink key={n.to} to={n.to} className={'flex min-w-0 flex-1 flex-col items-center gap-1 px-0.5 py-2.5 text-[10px] font-semibold tracking-tight transition ' + (on ? 'text-fg' : 'text-muted')}>

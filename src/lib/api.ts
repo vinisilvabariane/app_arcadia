@@ -4,7 +4,7 @@ import type { Account, ApiConsole, ApiFile, Comment, FeedData, Review } from '..
 /* Ponte com o Apps Script que lê as pastas do Drive.
    Dá pra trocar a URL (ou ligar os dados de exemplo) pelo .env.local — veja .env.example. */
 const DEFAULT_API_URL =
-  'https://script.google.com/macros/s/AKfycbwS_SaH2yreIzvdqHo41-R1UGR3KS4CH3c0DanwNQxeFdmpsCwLI7iZLhYE0a7E3QO3Lw/exec';
+  'https://script.google.com/macros/s/AKfycbzHN6ztReqYPFSfJqUC17BRX527bnX3l4E28fY8RM8x6bbsUDMhoWag4cRcSq3eNL1NCA/exec';
 
 const API_URL: string = import.meta.env.VITE_API_URL || DEFAULT_API_URL;
 export const USE_MOCK: boolean = import.meta.env.VITE_USE_MOCK === '1';

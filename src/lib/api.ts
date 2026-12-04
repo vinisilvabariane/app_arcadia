@@ -1,5 +1,5 @@
 import { mockCall, mockPost } from '../data/mock';
-import type { Account, ApiConsole, ApiFile, Review } from '../types';
+import type { Account, ApiConsole, ApiFile, Comment, FeedData, Review } from '../types';
 
 /* Ponte com o Apps Script que lê as pastas do Drive.
    Dá pra trocar a URL (ou ligar os dados de exemplo) pelo .env.local — veja .env.example. */
@@ -11,10 +11,21 @@ export const USE_MOCK: boolean = import.meta.env.VITE_USE_MOCK === '1';
 
 const TIMEOUT_MS = 120_000;
 
+/* Login: o Apps Script só responde com o token de quem entrou.
+   A store da conta passa o token pra cá e diz o que fazer quando ele não vale mais. */
+let token = '';
+let onExpired: () => void = () => {};
+export function setAuth(t: string, expired?: () => void) {
+  token = t;
+  if (expired) onExpired = expired;
+}
+/** recusa de login: a sessão acabou (segredo trocado, conta apagada…) */
+const expired = (m: string) => /sessão expirou/i.test(m);
+
 async function call<T>(fn: string, a?: string | boolean, b?: string | boolean): Promise<T> {
   if (USE_MOCK) return mockCall(fn, a) as Promise<T>;
 
-  let url = API_URL + '?fn=' + encodeURIComponent(fn);
+  let url = API_URL + '?fn=' + encodeURIComponent(fn) + '&t=' + encodeURIComponent(token);
   if (a !== undefined) url += '&a=' + encodeURIComponent(a);
   if (b !== undefined) url += '&b=' + encodeURIComponent(b);
 
@@ -24,7 +35,10 @@ async function call<T>(fn: string, a?: string | boolean, b?: string | boolean): 
     const r = await fetch(url, { signal: ctl.signal });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const j = await r.json();
-    if (j && j.error) throw new Error(j.error);
+    if (j && j.error) {
+      if (expired(j.error)) onExpired();
+      throw new Error(j.error);
+    }
     return j as T;
   } finally {
     clearTimeout(timer);
@@ -34,16 +48,19 @@ async function call<T>(fn: string, a?: string | boolean, b?: string | boolean): 
 /* Gravações vão por POST, com o corpo em texto puro: assim o navegador não faz a consulta
    prévia de CORS (que o Apps Script não responde) e a senha não aparece no endereço. */
 async function post<T>(body: Record<string, unknown>): Promise<T> {
-  if (USE_MOCK) return mockPost(body) as Promise<T>;
+  if (USE_MOCK) return mockPost({ token, ...body }) as Promise<T>;
   let r: Response;
   try {
-    r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
+    r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ token, ...body }) });
   } catch {
     throw new Error('Sem conexão com o servidor. Tente de novo.');
   }
   if (!r.ok) throw new Error('O servidor respondeu com erro ' + r.status + '.');
   const j = await r.json();
-  if (j && j.error) throw new Error(j.error);
+  if (j && j.error) {
+    if (expired(j.error)) onExpired();
+    throw new Error(j.error);
+  }
   return j as T;
 }
 
@@ -51,9 +68,12 @@ export const api = {
   /** force = manda o Apps Script esquecer o cache e reler o Drive */
   consoles: (force = false) => call<ApiConsole[]>(force ? 'clearCache' : 'getConsoles', false),
   games: (consoleId: string) => call<ApiFile[]>('getGames', consoleId, false),
-  feed: () => call<Review[]>('getFeed'),
-  /** entra com o apelido; se ele não existe, cria a conta */
-  login: (nick: string, pin: string) => post<Account & { novo: boolean }>({ fn: 'entrar', nick, pin }),
-  rate: (token: string, r: Pick<Review, 'jogo' | 'titulo' | 'console' | 'nota' | 'zerou' | 'texto'>) => post<Review>({ fn: 'avaliar', token, ...r }),
-  unrate: (token: string, jogo: string) => post<{ ok: true }>({ fn: 'apagarAvaliacao', token, jogo }),
+  feed: () => call<FeedData>('getFeed'),
+  /** entra com o apelido; se ele não existe, cria a conta (com o convite, se o script pedir) */
+  login: (nick: string, pin: string, convite: string) => post<Account & { novo: boolean }>({ fn: 'entrar', nick, pin, convite }),
+  rate: (r: Pick<Review, 'jogo' | 'titulo' | 'console' | 'nota' | 'zerou' | 'texto'>) => post<Review>({ fn: 'avaliar', ...r }),
+  unrate: (jogo: string) => post<{ ok: true }>({ fn: 'apagarAvaliacao', jogo }),
+  like: (postId: string) => post<{ curtiu: boolean }>({ fn: 'curtir', post: postId }),
+  comment: (postId: string, texto: string) => post<Comment>({ fn: 'comentar', post: postId, texto }),
+  uncomment: (id: string) => post<{ ok: true }>({ fn: 'apagarComentario', id }),
 };

@@ -27,6 +27,7 @@
   --animate-pop: pop 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
   --animate-marquee: marquee 70s linear infinite;
   --animate-tick: tick 0.12s ease-out;
+  --animate-heart: heart 0.9s ease both;
 
   @keyframes rise {
     from { opacity: 0; transform: translateY(10px); }
@@ -42,6 +43,14 @@
   }
   @keyframes tick {
     from { transform: translateX(-50%) scale(1.04); }
+  }
+  /* coração grande do toque duplo no post */
+  @keyframes heart {
+    0% { opacity: 0; transform: scale(0.3); }
+    15% { opacity: 1; transform: scale(1.2); }
+    30% { transform: scale(1); }
+    75% { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(1.1); }
   }
   @keyframes burst {
     0% { opacity: 1; transform: translate(0, 0) rotate(0); }

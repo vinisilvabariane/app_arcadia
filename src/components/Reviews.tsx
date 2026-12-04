@@ -1,7 +1,5 @@
-import { LogOut, Star, Trophy } from 'lucide-react';
+import { Star, Trophy } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
-import { USE_MOCK } from '../lib/api';
 import { useLibrary } from '../store/library';
 import { isMine, useSocial } from '../store/social';
 import { useUi } from '../store/ui';
@@ -10,7 +8,7 @@ import { Poster, THUMB_IMG_W } from './Poster';
 import { Rail } from './Rail';
 import { btnGo, btnSoft } from './ui';
 
-/* Avaliações: estrelas, card do feed, login e o bloco que vai no detalhe do jogo. */
+/* Avaliações: estrelas, card, a fileira da home e o bloco que vai no detalhe do jogo. */
 
 const MIN = 60e3;
 const HOUR = 60 * MIN;
@@ -75,75 +73,7 @@ function StarInput({ value, onChange }: { value: number; onChange: (n: number) =
   );
 }
 
-const input =
-  'h-11 w-full rounded-md border-2 border-edge bg-ink px-3 text-sm outline-none transition placeholder:text-muted focus:bg-ink-2';
-
-/** Entrar ou criar conta: apelido + senha de números. */
-export function LoginCard({ compact }: { compact?: boolean }) {
-  const login = useSocial((s) => s.login);
-  const [nick, setNick] = useState('');
-  const [pin, setPin] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState('');
-
-  const submit = async (e: FormEvent) => {
-    e.preventDefault();
-    if (busy) return;
-    setBusy(true);
-    setErr(await login(nick, pin));
-    setBusy(false);
-  };
-
-  return (
-    <form onSubmit={submit} className={'rounded-lg border-2 border-edge bg-ink-2 shadow-(--sh-2) ' + (compact ? 'p-4' : 'p-5 sm:p-6')}>
-      <h3 className="font-display text-xl font-bold">Entrar</h3>
-      <p className="mt-1 text-sm leading-relaxed text-muted">
-        Primeira vez? Escolha um apelido e uma senha de 4 a 8 números: a conta é criada na hora.
-        {USE_MOCK && ' (Dados de exemplo: senha 1234.)'}
-      </p>
-      <div className="mt-4 grid gap-3 sm:grid-cols-[1fr_10rem_auto]">
-        <input className={input} value={nick} onChange={(e) => setNick(e.target.value)} placeholder="Apelido" aria-label="Apelido" maxLength={20} autoComplete="username" required />
-        <input
-          className={input + ' font-mono tracking-[.3em]'}
-          value={pin}
-          onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 8))}
-          placeholder="Senha"
-          aria-label="Senha de 4 a 8 números"
-          type="password"
-          inputMode="numeric"
-          autoComplete="current-password"
-          minLength={4}
-          required
-        />
-        <button className={btnGo} disabled={busy || nick.trim().length < 2 || pin.length < 4}>
-          {busy ? 'Entrando…' : 'Entrar'}
-        </button>
-      </div>
-      {err && <p role="alert" className="mt-3 text-sm font-semibold text-tag">{err}</p>}
-    </form>
-  );
-}
-
-/** Linha "Você é Fulano · Sair". */
-export function WhoAmI() {
-  const me = useSocial((s) => s.me);
-  const logout = useSocial((s) => s.logout);
-  if (!me) return null;
-  return (
-    <div className="flex items-center gap-2 text-sm text-muted">
-      <span className="grid size-8 place-items-center rounded-full bg-tag font-bold text-on-tag uppercase">{me.nick.charAt(0)}</span>
-      <span>
-        Você é <b className="text-fg">{me.nick}</b>
-      </span>
-      <button onClick={logout} className="ml-1 inline-flex items-center gap-1 rounded-md px-2 py-1 font-semibold transition hover:bg-ink-3 hover:text-fg">
-        <LogOut size={14} strokeWidth={2.4} />
-        Sair
-      </button>
-    </div>
-  );
-}
-
-/** Uma avaliação no feed. Com `withGame`, mostra a capa e o nome do jogo. */
+/** Uma avaliação em card. Com `withGame`, mostra a capa e o nome do jogo. */
 export function ReviewCard({ r, withGame }: { r: Review; withGame?: boolean }) {
   const g = useLibrary((s) => s.byKey[r.jogo]);
   const open = useUi((s) => s.openGame);
@@ -192,7 +122,7 @@ export function FriendsRail() {
   const recent = reviews.filter((r) => Date.now() - r.t < 7 * DAY && byKey[r.jogo]).slice(0, 10);
   if (!recent.length) return null;
   return (
-    <Rail title="Da galera" more="/feed" moreLabel="Ver o feed">
+    <Rail title="Da galera" more="/comunidade" moreLabel="Ver a comunidade">
       {recent.map((r) => {
         const g = byKey[r.jogo];
         return (
@@ -236,7 +166,6 @@ export function GameReviews({ game: g }: { game: Game }) {
   const load = useSocial((s) => s.load);
   const rate = useSocial((s) => s.rate);
   const unrate = useSocial((s) => s.unrate);
-  const close = useUi((s) => s.closeGame);
   const { list, avg } = useGameScore(g.key);
   const mine = list.find((r) => isMine(r, me));
 
@@ -289,15 +218,6 @@ export function GameReviews({ game: g }: { game: Game }) {
           </span>
         )}
       </div>
-
-      {!me && (
-        <p className="mb-3 rounded-lg bg-ink px-3 py-2.5 text-sm text-muted ring-1 ring-line">
-          <Link to="/feed" onClick={close} className="font-semibold text-fg underline">
-            Entre no Feed
-          </Link>{' '}
-          pra dar sua nota.
-        </p>
-      )}
 
       {me && mine && !editing && (
         <div className="mb-3 space-y-2">

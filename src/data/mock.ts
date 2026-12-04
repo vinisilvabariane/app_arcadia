@@ -1,4 +1,4 @@
-import type { ApiConsole, ApiFile, Review } from '../types';
+import type { ApiConsole, ApiFile, Comment, Review } from '../types';
 import { hash } from '../lib/format';
 
 /* Dados de exemplo: usados com VITE_USE_MOCK=1, para mexer no site sem depender do Drive. */
@@ -51,7 +51,7 @@ const later = <T,>(v: T | (() => T)) =>
   );
 
 export function mockCall(fn: string, a?: unknown): Promise<unknown> {
-  if (fn === 'getFeed') return later(() => [...reviews].sort((x, y) => y.t - x.t));
+  if (fn === 'getFeed') return later(() => ({ avaliacoes: [...reviews].sort((x, y) => y.t - x.t), curtidas: [...likes], comentarios: [...comments] }));
   return later(fn === 'getGames' ? games(String(a)) : consoles);
 }
 
@@ -61,6 +61,15 @@ const reviews: Review[] = [
   { t: now - 3600e3, nick: 'Mario', jogo: 'c0_4', titulo: 'Chrono Trigger', console: 'SNES', nota: 5, zerou: true, texto: 'Melhor RPG do Super. A tradução tá ótima.' },
   { t: now - 26 * 3600e3, nick: 'Zelda', jogo: 'c0_4', titulo: 'Chrono Trigger', console: 'SNES', nota: 4, zerou: false, texto: '' },
   { t: now - 3 * DAY, nick: 'Zelda', jogo: 'c3_0', titulo: 'Super Mario 64', console: 'N64', nota: 5, zerou: true, texto: 'Zerei com 120 estrelas, a câmera ainda me odeia.' },
+];
+
+const likes: { nick: string; post: string }[] = [
+  { nick: 'Zelda', post: 'mario|c0_4' },
+  { nick: 'Mario', post: 'zelda|c3_0' },
+];
+const comments: Comment[] = [
+  { id: 'k1', t: now - 50 * 60e3, nick: 'Zelda', post: 'mario|c0_4', texto: 'Concordo, o final é incrível' },
+  { id: 'k2', t: now - 2 * DAY, nick: 'Mario', post: 'zelda|c3_0', texto: '120 estrelas é sério demais' },
 ];
 
 export function mockPost(b: Record<string, unknown>): Promise<unknown> {
@@ -84,6 +93,22 @@ export function mockPost(b: Record<string, unknown>): Promise<unknown> {
     if (b.fn === 'apagarAvaliacao') {
       const i = reviews.findIndex((x) => x.nick.toLowerCase() === nick.toLowerCase() && x.jogo === b.jogo);
       if (i >= 0) reviews.splice(i, 1);
+      return { ok: true };
+    }
+    if (b.fn === 'curtir') {
+      const i = likes.findIndex((x) => x.nick.toLowerCase() === nick.toLowerCase() && x.post === b.post);
+      if (i >= 0) likes.splice(i, 1);
+      else likes.push({ nick, post: String(b.post) });
+      return { curtiu: i < 0 };
+    }
+    if (b.fn === 'comentar') {
+      const c: Comment = { id: Math.random().toString(36).slice(2, 10), t: Date.now(), nick, post: String(b.post), texto: String(b.texto) };
+      comments.push(c);
+      return c;
+    }
+    if (b.fn === 'apagarComentario') {
+      const i = comments.findIndex((x) => x.id === b.id);
+      if (i >= 0) comments.splice(i, 1);
       return { ok: true };
     }
     throw new Error('função inválida');

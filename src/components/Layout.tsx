@@ -1,4 +1,4 @@
-import { Dices, Gamepad2, Heart, Home, Layers, LayoutGrid, MessageSquare, Monitor, Play, RefreshCw, Search, Settings, type LucideIcon } from 'lucide-react';
+import { Dices, Gamepad2, Heart, Home, Layers, LayoutGrid, Monitor, Play, Search, Users, type LucideIcon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { FRANCHISES } from '../data/franchises';
@@ -10,10 +10,12 @@ import { GameModal } from './GameModal';
 import { InstallCard } from './InstallCard';
 import { Logo } from './Logo';
 import { ThemePicker } from './ThemePicker';
+import { UserMenu } from './UserMenu';
 
 /** tab = nome mais curto pra barra de baixo do celular, onde cada item tem pouco espaço;
+    bar = nome só da barra de baixo (quando nem o curto cabe lá);
     noTab = só no menu de cima (computador), fora da barra de baixo */
-const NAV: { to: string; label: string; tab?: string; noTab?: boolean; icon: LucideIcon; also?: string }[] = [
+const NAV: { to: string; label: string; tab?: string; bar?: string; noTab?: boolean; icon: LucideIcon; also?: string }[] = [
   { to: '/', label: 'Início', icon: Home },
   { to: '/consoles', label: 'Consoles', icon: LayoutGrid, also: '/console/' },
   // só com o "Jogar no navegador" ligado (chave de API do Drive)
@@ -22,7 +24,7 @@ const NAV: { to: string; label: string; tab?: string; noTab?: boolean; icon: Luc
   // ports de PC: não rodam no celular
   { to: '/recomps', label: 'Recomps', icon: Monitor, noTab: true },
   { to: '/minha-lista', label: 'Minha lista', tab: 'Lista', icon: Heart },
-  { to: '/feed', label: 'Feed', icon: MessageSquare },
+  { to: '/comunidade', label: 'Comunidade', bar: 'Galera', icon: Users, also: '/perfil/' },
   { to: '/sortear', label: 'Sortear', icon: Dices },
   { to: '/emuladores', label: 'Emuladores', tab: 'Emular', icon: Gamepad2 },
 ];
@@ -134,8 +136,6 @@ function SearchBox() {
 function TopBar() {
   const isActive = useNavActive();
   const favN = useFavs((s) => Object.keys(s.favs).length);
-  const refreshing = useLibrary((s) => s.refreshing);
-  const load = useLibrary((s) => s.load);
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -169,25 +169,7 @@ function TopBar() {
       </nav>
       <SearchBox />
       <ThemePicker />
-      {PLAY_ENABLED && (
-        <Link
-          to="/cache"
-          title="Cache e saves"
-          aria-label="Cache e saves"
-          className="grid size-10 shrink-0 place-items-center rounded-lg text-muted ring-1 ring-line transition hover:bg-ink-3 hover:text-fg"
-        >
-          <Settings size={17} strokeWidth={2.2} />
-        </Link>
-      )}
-      <button
-        onClick={() => load(true)}
-        disabled={refreshing}
-        title="Recarregar a lista do Drive"
-        aria-label="Recarregar a lista do Drive"
-        className="grid size-10 shrink-0 place-items-center rounded-lg text-muted ring-1 ring-line transition hover:bg-ink-3 hover:text-fg"
-      >
-        <RefreshCw size={17} strokeWidth={2.3} className={refreshing ? 'animate-spin' : ''} />
-      </button>
+      <UserMenu />
     </header>
   );
 }
@@ -202,7 +184,7 @@ function TabBar() {
         return (
           <NavLink key={n.to} to={n.to} className={'flex min-w-0 flex-1 flex-col items-center gap-1 px-0.5 py-2.5 text-[10px] font-semibold tracking-tight transition ' + (on ? 'text-fg' : 'text-muted')}>
             <n.icon size={20} strokeWidth={2.2} className={on ? 'text-tag' : ''} />
-            <span className="max-w-full truncate">{n.tab || n.label}</span>
+            <span className="max-w-full truncate">{n.bar || n.tab || n.label}</span>
           </NavLink>
         );
       })}

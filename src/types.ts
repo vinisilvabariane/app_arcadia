@@ -30,6 +30,22 @@ export interface Review {
   texto: string;
 }
 
+export interface Comment {
+  id: string;
+  t: number;
+  nick: string;
+  /** post = "apelido em minúsculas|id do jogo" (ver postId) */
+  post: string;
+  texto: string;
+}
+
+/** O que o Apps Script devolve em getFeed. */
+export interface FeedData {
+  avaliacoes: Review[];
+  curtidas: { nick: string; post: string }[];
+  comentarios: Comment[];
+}
+
 /** Quem está logado neste navegador. */
 export interface Account {
   nick: string;

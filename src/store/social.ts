@@ -23,7 +23,7 @@ interface SocialState {
   /** baixa a comunidade (uma vez por visita, ou de novo com force) */
   load: (force?: boolean) => Promise<void>;
   /** entra ou cria a conta; devolve a mensagem de erro, ou '' se deu certo */
-  login: (nick: string, pin: string, convite: string) => Promise<string>;
+  login: (nick: string, pin: string) => Promise<string>;
   logout: () => void;
   /** salva a avaliação de quem está logado; devolve a mensagem de erro, ou '' */
   rate: (g: Game, nota: number, texto: string, zerou: boolean) => Promise<string>;
@@ -74,9 +74,9 @@ export const useSocial = create<SocialState>((set, get) => {
       }
     },
 
-    async login(nick, pin, convite) {
+    async login(nick, pin) {
       try {
-        const r = await api.login(nick.trim(), pin, convite.trim());
+        const r = await api.login(nick.trim(), pin);
         const me = { nick: r.nick, token: r.token };
         storage.set(KEY, me);
         setAuth(me.token);

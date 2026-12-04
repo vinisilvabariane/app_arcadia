@@ -32,7 +32,7 @@ function doPost(e) {
   let result;
   try {
     const b = JSON.parse((e && e.postData && e.postData.contents) || '{}');
-    if (b.fn === 'entrar') result = entrar_(b.nick, b.pin, b.convite);
+    if (b.fn === 'entrar') result = entrar_(b.nick, b.pin);
     else if (b.fn === 'avaliar') result = avaliar_(b);
     else if (b.fn === 'apagarAvaliacao') result = apagarAvaliacao_(b.token, b.jogo);
     else if (b.fn === 'curtir') result = curtir_(b.token, b.post);
@@ -734,10 +734,6 @@ const FEED_MAX = 2000;          // quantas avaliações o site recebe (as mais n
 const FEED_TEXTO_MAX = 500;     // tamanho máximo do texto da avaliação e do comentário
 const LOGIN_TENTATIVAS = 5;     // senhas erradas seguidas antes de travar o apelido por 15 min
 
-// Código de convite: com ele preenchido, só cria conta nova quem souber o código
-// (quem já tem conta entra sem ele). Vazio = qualquer um cria conta.
-const CODIGO_CONVITE = '';
-
 const ABAS = {
   usuarios: ['apelido', 'senha (embaralhada)', 'criado em'],
   avaliacoes: ['quando', 'apelido', 'jogo (id no Drive)', 'título', 'console', 'nota', 'zerou', 'comentário'],
@@ -808,8 +804,8 @@ function trava_(fn) {
   try { return fn(); } finally { lock.releaseLock(); }
 }
 
-/** Entra com o apelido; se ele ainda não existe, cria a conta (com o convite, se tiver). */
-function entrar_(nick, pin, convite) {
+/** Entra com o apelido; se ele ainda não existe, cria a conta. */
+function entrar_(nick, pin) {
   nick = String(nick || '').trim().replace(/\s+/g, ' ');
   pin = String(pin || '');
   if (!/^[\p{L}\p{N} _.-]{2,20}$/u.test(nick)) throw new Error('O apelido precisa ter de 2 a 20 letras ou números.');
@@ -832,9 +828,6 @@ function entrar_(nick, pin, convite) {
       }
       cache.remove(kFalha);
       return { nick: dono, token: token_(dono), novo: false };
-    }
-    if (CODIGO_CONVITE && String(convite || '').trim() !== CODIGO_CONVITE) {
-      throw new Error(convite ? 'Código de convite errado.' : 'Apelido novo: pra criar a conta, preencha o código de convite.');
     }
     sh.appendRow([txt_(nick), h, new Date()]);
     return { nick: nick, token: token_(nick), novo: true };

@@ -69,8 +69,8 @@ export const api = {
   consoles: (force = false) => call<ApiConsole[]>(force ? 'clearCache' : 'getConsoles', false),
   games: (consoleId: string) => call<ApiFile[]>('getGames', consoleId, false),
   feed: () => call<FeedData>('getFeed'),
-  /** entra com o apelido; se ele não existe, cria a conta (com o convite, se o script pedir) */
-  login: (nick: string, pin: string, convite: string) => post<Account & { novo: boolean }>({ fn: 'entrar', nick, pin, convite }),
+  /** entra com o apelido; se ele não existe, cria a conta */
+  login: (nick: string, pin: string) => post<Account & { novo: boolean }>({ fn: 'entrar', nick, pin }),
   rate: (r: Pick<Review, 'jogo' | 'titulo' | 'console' | 'nota' | 'zerou' | 'texto'>) => post<Review>({ fn: 'avaliar', ...r }),
   unrate: (jogo: string) => post<{ ok: true }>({ fn: 'apagarAvaliacao', jogo }),
   like: (postId: string) => post<{ curtiu: boolean }>({ fn: 'curtir', post: postId }),

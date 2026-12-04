@@ -13,7 +13,6 @@ export function LoginScreen() {
   const login = useSocial((s) => s.login);
   const [nick, setNick] = useState('');
   const [pin, setPin] = useState('');
-  const [convite, setConvite] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const [novo, setNovo] = useState(false);
@@ -22,11 +21,9 @@ export function LoginScreen() {
     e.preventDefault();
     if (busy) return;
     setBusy(true);
-    const m = await login(nick, pin, novo ? convite : '');
+    const m = await login(nick, pin);
     setBusy(false);
     setErr(m);
-    // apelido que não existe e o script pede convite: abre o campo sozinho
-    if (/convite/i.test(m)) setNovo(true);
   };
 
   return (
@@ -62,12 +59,6 @@ export function LoginScreen() {
                 required
               />
             </label>
-            {novo && (
-              <label className="block">
-                <span className="mb-1 block text-xs font-bold tracking-wide text-muted uppercase">Código de convite</span>
-                <input className={input} value={convite} onChange={(e) => setConvite(e.target.value)} placeholder="Peça pra quem te chamou" autoComplete="off" />
-              </label>
-            )}
           </div>
 
           {err && (

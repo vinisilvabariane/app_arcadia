@@ -14,6 +14,28 @@ export interface ApiFile {
   real?: string;
 }
 
+/** Avaliação de um jogo, como o Apps Script guarda na planilha. */
+export interface Review {
+  /** quando (ms) */
+  t: number;
+  nick: string;
+  /** id do jogo no Drive (= Game.key) */
+  jogo: string;
+  /** título e console no momento da avaliação: servem se o jogo sumir do acervo */
+  titulo: string;
+  console: string;
+  /** 1 a 5 */
+  nota: number;
+  zerou: boolean;
+  texto: string;
+}
+
+/** Quem está logado neste navegador. */
+export interface Account {
+  nick: string;
+  token: string;
+}
+
 export interface ConsoleInfo {
   /** sigla curta: "SNES", "PS2" */
   short: string;

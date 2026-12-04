@@ -1,4 +1,4 @@
-import type { ApiConsole, ApiFile } from '../types';
+import type { ApiConsole, ApiFile, Review } from '../types';
 import { hash } from '../lib/format';
 
 /* Dados de exemplo: usados com VITE_USE_MOCK=1, para mexer no site sem depender do Drive. */
@@ -39,7 +39,53 @@ function games(id: string): ApiFile[] {
   });
 }
 
+const later = <T,>(v: T | (() => T)) =>
+  new Promise<T>((res, rej) =>
+    setTimeout(() => {
+      try {
+        res(typeof v === 'function' ? (v as () => T)() : v);
+      } catch (e) {
+        rej(e);
+      }
+    }, 150 + Math.random() * 500),
+  );
+
 export function mockCall(fn: string, a?: unknown): Promise<unknown> {
-  const result = fn === 'getGames' ? games(String(a)) : consoles;
-  return new Promise((res) => setTimeout(() => res(result), 150 + Math.random() * 500));
+  if (fn === 'getFeed') return later(() => [...reviews].sort((x, y) => y.t - x.t));
+  return later(fn === 'getGames' ? games(String(a)) : consoles);
+}
+
+/* Contas e avaliações de exemplo, só na memória (somem ao recarregar). Senha de todos: 1234. */
+const users: Record<string, string> = { mario: '1234', zelda: '1234' };
+const reviews: Review[] = [
+  { t: now - 3600e3, nick: 'Mario', jogo: 'c0_4', titulo: 'Chrono Trigger', console: 'SNES', nota: 5, zerou: true, texto: 'Melhor RPG do Super. A tradução tá ótima.' },
+  { t: now - 26 * 3600e3, nick: 'Zelda', jogo: 'c0_4', titulo: 'Chrono Trigger', console: 'SNES', nota: 4, zerou: false, texto: '' },
+  { t: now - 3 * DAY, nick: 'Zelda', jogo: 'c3_0', titulo: 'Super Mario 64', console: 'N64', nota: 5, zerou: true, texto: 'Zerei com 120 estrelas, a câmera ainda me odeia.' },
+];
+
+export function mockPost(b: Record<string, unknown>): Promise<unknown> {
+  return later(() => {
+    const nick = String(b.token || '').split('.')[0];
+    if (b.fn === 'entrar') {
+      const n = String(b.nick).trim();
+      const k = n.toLowerCase();
+      if (users[k] && users[k] !== b.pin) throw new Error('Senha errada pra esse apelido.');
+      const novo = !users[k];
+      users[k] = String(b.pin);
+      return { nick: n, token: n + '.mock', novo };
+    }
+    if (b.fn === 'avaliar') {
+      const r: Review = { t: Date.now(), nick, jogo: String(b.jogo), titulo: String(b.titulo), console: String(b.console), nota: Number(b.nota), zerou: !!b.zerou, texto: String(b.texto || '') };
+      const i = reviews.findIndex((x) => x.nick.toLowerCase() === nick.toLowerCase() && x.jogo === r.jogo);
+      if (i >= 0) reviews.splice(i, 1);
+      reviews.push(r);
+      return r;
+    }
+    if (b.fn === 'apagarAvaliacao') {
+      const i = reviews.findIndex((x) => x.nick.toLowerCase() === nick.toLowerCase() && x.jogo === b.jogo);
+      if (i >= 0) reviews.splice(i, 1);
+      return { ok: true };
+    }
+    throw new Error('função inválida');
+  });
 }

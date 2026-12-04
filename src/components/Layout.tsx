@@ -1,4 +1,4 @@
-import { Dices, Gamepad2, Heart, Home, Layers, LayoutGrid, Monitor, Play, RefreshCw, Search, Settings, type LucideIcon } from 'lucide-react';
+import { Dices, Gamepad2, Heart, Home, Layers, LayoutGrid, MessageSquare, Monitor, Play, RefreshCw, Search, Settings, type LucideIcon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { FRANCHISES } from '../data/franchises';
@@ -22,6 +22,7 @@ const NAV: { to: string; label: string; tab?: string; noTab?: boolean; icon: Luc
   // ports de PC: não rodam no celular
   { to: '/recomps', label: 'Recomps', icon: Monitor, noTab: true },
   { to: '/minha-lista', label: 'Minha lista', tab: 'Lista', icon: Heart },
+  { to: '/feed', label: 'Feed', icon: MessageSquare },
   { to: '/sortear', label: 'Sortear', icon: Dices },
   { to: '/emuladores', label: 'Emuladores', tab: 'Emular', icon: Gamepad2 },
 ];
@@ -108,7 +109,7 @@ function SearchBox() {
   };
 
   return (
-    <label className="group relative ml-auto flex h-10 min-w-0 flex-1 items-center sm:max-w-xs lg:min-w-52 lg:max-w-sm">
+    <label className="group relative ml-auto flex h-10 min-w-0 flex-1 items-center sm:max-w-xs lg:max-w-sm xl:min-w-36 2xl:min-w-52">
       <Search size={17} strokeWidth={2.5} className="pointer-events-none absolute left-3 text-muted transition group-focus-within:text-fg" />
       <input
         ref={input}
@@ -144,7 +145,7 @@ function TopBar() {
   }, []);
 
   return (
-    <header className={'gutter sticky top-0 z-30 flex h-[68px] items-center gap-3 transition duration-300 ' + 'bg-ink border-b-4 border-edge'}>
+    <header className={'gutter sticky top-0 z-30 flex h-[68px] items-center gap-3 xl:gap-2 2xl:gap-3 transition duration-300 ' + 'bg-ink border-b-4 border-edge'}>
       <Link to="/" aria-label="Arcádia, início" className="shrink-0">
         <Logo />
       </Link>
@@ -155,11 +156,13 @@ function TopBar() {
             <NavLink
               key={n.to}
               to={n.to}
-              className={'relative inline-flex items-center gap-1.5 px-2.5 py-2 text-sm font-extrabold whitespace-nowrap uppercase transition xl:px-3 ' + (on ? 'text-fg' : 'text-muted hover:bg-ink-3 hover:text-fg')}
+              className={'relative inline-flex items-center gap-1.5 px-2 py-2 text-[13px] font-extrabold whitespace-nowrap uppercase transition 2xl:px-3 2xl:text-sm ' + (on ? 'text-fg' : 'text-muted hover:bg-ink-3 hover:text-fg')}
             >
-              {n.label}
+              {/* até 1536px o menu fica apertado: usa o nome curto */}
+              <span className="2xl:hidden">{n.tab || n.label}</span>
+              <span className="hidden 2xl:inline">{n.label}</span>
               {n.to === '/minha-lista' && favN > 0 && <span className="rounded-full bg-heart/20 px-1.5 font-mono text-[11px] text-heart">{favN}</span>}
-              {on && <span className="absolute inset-x-2.5 -bottom-0.5 h-1 bg-tag" />}
+              {on && <span className="absolute inset-x-2 -bottom-0.5 h-1 bg-tag 2xl:inset-x-3" />}
             </NavLink>
           );
         })}

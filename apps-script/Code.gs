@@ -18,10 +18,30 @@ function doGet(e) {
     if (p.fn === 'getConsoles') result = getConsoles(p.a === 'true');
     else if (p.fn === 'getGames') result = getGames(p.a, p.b === 'true');
     else if (p.fn === 'clearCache') result = clearCache();
+    else if (p.fn === 'getFeed') result = getFeed();
     else throw new Error('função inválida');
   } catch (err) {
     result = { error: String(err.message || err) };
   }
+  return json_(result);
+}
+
+/** Gravações (login e avaliações). Chegam por POST pra senha não ficar no endereço. */
+function doPost(e) {
+  let result;
+  try {
+    const b = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    if (b.fn === 'entrar') result = entrar_(b.nick, b.pin);
+    else if (b.fn === 'avaliar') result = avaliar_(b);
+    else if (b.fn === 'apagarAvaliacao') result = apagarAvaliacao_(b.token, b.jogo);
+    else throw new Error('função inválida');
+  } catch (err) {
+    result = { error: String(err.message || err) };
+  }
+  return json_(result);
+}
+
+function json_(result) {
   return ContentService.createTextOutput(JSON.stringify(result))
     .setMimeType(ContentService.MimeType.JSON);
 }
@@ -694,4 +714,162 @@ function nomesArcade_(lista) {
     if (m.d) f.developer = m.d;
     if (m.b) f.path = ['BIOS'].concat(f.path);
   });
+}
+
+// ======================= CONTAS E AVALIAÇÕES =======================
+// Login simples, pra amigos: apelido + senha de 4 a 8 números. Não é seguro de verdade
+// (a senha é curta), só evita que um apague ou assine pelo outro.
+// Tudo fica numa planilha criada na primeira vez, na raiz do seu Drive:
+//   aba "usuarios": apelido, senha (embaralhada), criado em
+//   aba "avaliacoes": uma linha por pessoa e jogo (avaliar de novo substitui)
+const FEED_NOME = 'Arcádia - avaliações';
+const FEED_MAX = 2000;          // quantas avaliações o site recebe (as mais novas)
+const FEED_TEXTO_MAX = 500;     // tamanho máximo do comentário
+const LOGIN_TENTATIVAS = 5;     // senhas erradas seguidas antes de travar o apelido por 15 min
+
+function planilhaFeed_() {
+  const props = PropertiesService.getScriptProperties();
+  const id = props.getProperty('FEED_SHEET');
+  if (id) {
+    try { return SpreadsheetApp.openById(id); } catch (e) { /* apagaram: cria outra */ }
+  }
+  const ss = SpreadsheetApp.create(FEED_NOME);
+  const u = ss.getSheets()[0].setName('usuarios');
+  u.appendRow(['apelido', 'senha (embaralhada)', 'criado em']);
+  const a = ss.insertSheet('avaliacoes');
+  a.appendRow(['quando', 'apelido', 'jogo (id no Drive)', 'título', 'console', 'nota', 'zerou', 'comentário']);
+  [u, a].forEach(sh => {
+    sh.setFrozenRows(1);
+    sh.getRange(1, 1, 1, sh.getLastColumn()).setFontWeight('bold');
+  });
+  props.setProperty('FEED_SHEET', ss.getId());
+  return ss;
+}
+
+/** Segredo do script: entra no embaralhamento das senhas e na assinatura do login. */
+function segredo_() {
+  const props = PropertiesService.getScriptProperties();
+  let s = props.getProperty('FEED_SEGREDO');
+  if (!s) {
+    s = Utilities.getUuid() + Utilities.getUuid();
+    props.setProperty('FEED_SEGREDO', s);
+  }
+  return s;
+}
+function hex_(bytes) { return bytes.map(b => ('0' + (b & 255).toString(16)).slice(-2)).join(''); }
+function hashSenha_(nick, pin) {
+  return 'h:' + hex_(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, segredo_() + '|' + nick.toLowerCase() + '|' + pin));
+}
+/** "apelido.assinatura": o site guarda e manda de volta a cada avaliação. */
+function token_(nick) {
+  return nick + '.' + hex_(Utilities.computeHmacSha256Signature(nick.toLowerCase(), segredo_())).slice(0, 32);
+}
+function quemE_(token) {
+  token = String(token || '');
+  const i = token.lastIndexOf('.');
+  const nick = i > 0 ? token.slice(0, i) : '';
+  if (!nick || token_(nick) !== token) throw new Error('Sua sessão expirou. Entre de novo.');
+  return nick;
+}
+/** Texto que começa com = + - @ viraria fórmula na planilha: o apóstrofo deixa como texto. */
+function txt_(s) {
+  s = String(s == null ? '' : s);
+  return /^[=+\-@']/.test(s) ? "'" + s : s;
+}
+
+/** Entra com o apelido; se ele ainda não existe, cria a conta com essa senha. */
+function entrar_(nick, pin) {
+  nick = String(nick || '').trim().replace(/\s+/g, ' ');
+  pin = String(pin || '');
+  if (!/^[\p{L}\p{N} _.-]{2,20}$/u.test(nick)) throw new Error('O apelido precisa ter de 2 a 20 letras ou números.');
+  if (!/^\d{4,8}$/.test(pin)) throw new Error('A senha é um número de 4 a 8 dígitos.');
+  const cache = CacheService.getScriptCache();
+  const kFalha = 'falhas:' + nick.toLowerCase();
+  const falhas = Number(cache.get(kFalha) || 0);
+  if (falhas >= LOGIN_TENTATIVAS) throw new Error('Muitas senhas erradas. Espere 15 minutos.');
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    const sh = planilhaFeed_().getSheetByName('usuarios');
+    const rows = sh.getDataRange().getValues();
+    const h = hashSenha_(nick, pin);
+    for (let i = 1; i < rows.length; i++) {
+      const dono = String(rows[i][0]);
+      if (dono.toLowerCase() !== nick.toLowerCase()) continue;
+      if (String(rows[i][1]) !== h) {
+        cache.put(kFalha, String(falhas + 1), 15 * 60);
+        throw new Error('Senha errada pra esse apelido.');
+      }
+      cache.remove(kFalha);
+      return { nick: dono, token: token_(dono), novo: false };
+    }
+    sh.appendRow([txt_(nick), h, new Date()]);
+    return { nick: nick, token: token_(nick), novo: true };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/** Salva (ou troca) a avaliação de quem está logado pra um jogo. */
+function avaliar_(b) {
+  const nick = quemE_(b.token);
+  const jogo = String(b.jogo || '');
+  if (!/^[\w-]{2,100}$/.test(jogo)) throw new Error('Jogo inválido.');
+  const nota = Number(b.nota);
+  if (!(nota >= 1 && nota <= 5 && nota % 1 === 0)) throw new Error('A nota vai de 1 a 5 estrelas.');
+  const quando = new Date();
+  const titulo = String(b.titulo || '').slice(0, 120);
+  const cons = String(b.console || '').slice(0, 40);
+  const texto = String(b.texto || '').trim().slice(0, FEED_TEXTO_MAX);
+  const linha = [quando, txt_(nick), jogo, txt_(titulo), txt_(cons), nota, b.zerou ? 'sim' : '', txt_(texto)];
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    const sh = planilhaFeed_().getSheetByName('avaliacoes');
+    const i = linhaDe_(sh, nick, jogo);
+    if (i) sh.getRange(i, 1, 1, linha.length).setValues([linha]);
+    else sh.appendRow(linha);
+  } finally {
+    lock.releaseLock();
+  }
+  return { t: quando.getTime(), nick: nick, jogo: jogo, titulo: titulo, console: cons, nota: nota, zerou: !!b.zerou, texto: texto };
+}
+
+/** Apaga a avaliação de quem está logado pra um jogo. */
+function apagarAvaliacao_(token, jogo) {
+  const nick = quemE_(token);
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    const sh = planilhaFeed_().getSheetByName('avaliacoes');
+    const i = linhaDe_(sh, nick, String(jogo || ''));
+    if (i) sh.deleteRow(i);
+    return { ok: true };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/** Número da linha (1 = cabeçalho) da avaliação dessa pessoa pra esse jogo, ou 0. */
+function linhaDe_(sh, nick, jogo) {
+  const rows = sh.getDataRange().getValues();
+  for (let i = 1; i < rows.length; i++) {
+    if (String(rows[i][1]).toLowerCase() === nick.toLowerCase() && String(rows[i][2]) === jogo) return i + 1;
+  }
+  return 0;
+}
+
+/** Todas as avaliações, as mais novas primeiro. */
+function getFeed() {
+  const sh = planilhaFeed_().getSheetByName('avaliacoes');
+  return sh.getDataRange().getValues().slice(1)
+    .map(r => ({
+      t: r[0] instanceof Date ? r[0].getTime() : Number(new Date(r[0])) || 0,
+      nick: String(r[1]), jogo: String(r[2]), titulo: String(r[3]), console: String(r[4]),
+      nota: Number(r[5]) || 0, zerou: r[6] === 'sim', texto: String(r[7] || '')
+    }))
+    .filter(a => a.jogo && a.nota)
+    .sort((a, b) => b.t - a.t)
+    .slice(0, FEED_MAX);
 }

@@ -4,6 +4,7 @@ import { Layout } from './components/Layout';
 import { ConsolePage } from './pages/Console';
 import { Consoles } from './pages/Consoles';
 import { Emulators } from './pages/Emulators';
+import { FeedPage } from './pages/Feed';
 import { FranchisePage, Franchises } from './pages/Franchises';
 import { Home } from './pages/Home';
 import { MyList } from './pages/MyList';
@@ -54,6 +55,7 @@ export function App() {
           <Route path="franquias" element={<Franchises />} />
           <Route path="franquia/:id" element={<FranchisePage />} />
           <Route path="minha-lista" element={<MyList />} />
+          <Route path="feed" element={<FeedPage />} />
           <Route path="sortear" element={<Raffle />} />
           <Route path="emuladores" element={<Emulators />} />
           <Route path="busca" element={<SearchPage />} />

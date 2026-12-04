@@ -6,6 +6,7 @@ import { GameCard } from '../components/GameCard';
 import { PlayButton } from '../components/PlayButton';
 import { Poster, THUMB_IMG_W } from '../components/Poster';
 import { GameRail, LazyMount, Rail } from '../components/Rail';
+import { FriendsRail } from '../components/Reviews';
 import { btnPlay, btnSoft, cvar, PtFlag } from '../components/ui';
 import { HOME_TINT } from '../data/consoles';
 import { FRANCHISES } from '../data/franchises';
@@ -282,6 +283,7 @@ export function Home() {
     <>
       <Hero picks={picks} />
       <TopTen games={top10} />
+      <FriendsRail />
 
       <GameRail title="Minha lista" games={favList.slice(0, 30)} count={favList.length} more="/minha-lista" />
 

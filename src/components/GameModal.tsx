@@ -8,6 +8,7 @@ import { useUi } from '../store/ui';
 import { FavButton } from './FavButton';
 import { GameCard } from './GameCard';
 import { PlayButton } from './PlayButton';
+import { GameReviews } from './Reviews';
 import { Poster, useBlurBg } from './Poster';
 import { Synopsis } from './Synopsis';
 import { btnPlay, btnSoft, Tag } from './ui';
@@ -110,6 +111,7 @@ export function GameModal() {
             <h4 className="mb-2 font-display text-lg font-bold">Sinopse</h4>
             <Synopsis game={g} />
           </div>
+          {!g.folder && <GameReviews game={g} />}
           <div className="rounded-lg bg-ink px-3 py-2.5 font-mono text-xs break-all text-muted ring-1 ring-line">{g.file}</div>
           {g.size > 100 * 1024 * 1024 && (
             <div className="rounded-lg bg-amber-400/10 px-3 py-2.5 text-[13px] text-amber-800 ring-1 ring-amber-400/25">

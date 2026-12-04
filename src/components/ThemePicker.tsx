@@ -43,7 +43,7 @@ export function ThemePicker() {
         <Palette size={17} strokeWidth={2.2} />
       </button>
       {open && (
-        <div role="group" aria-label="Escolha o tema" className="fixed inset-x-4 top-[76px] z-50 animate-rise sm:absolute sm:inset-x-auto sm:top-12 sm:right-0 sm:w-80 rounded-lg border-2 border-edge bg-ink p-2 shadow-(--sh-3)">
+        <div role="group" aria-label="Escolha o tema" className="fixed inset-x-4 top-[76px] max-h-[calc(100dvh-160px-env(safe-area-inset-bottom))] z-50 animate-rise overflow-y-auto overscroll-contain sm:absolute sm:inset-x-auto sm:top-12 sm:right-0 sm:w-80 sm:max-h-[calc(100dvh-140px)] xl:max-h-[calc(100dvh-80px)] rounded-lg border-2 border-edge bg-ink p-2 shadow-(--sh-3)">
           <div className="px-2 pt-1 pb-2 text-xs font-bold tracking-wide text-muted uppercase">Tema</div>
           {THEMES.map((t) => (
             <ThemeOption

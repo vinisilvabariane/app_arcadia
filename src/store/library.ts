@@ -3,18 +3,15 @@ import { consoleInfo, isPtBr } from '../data/consoles';
 import { api } from '../lib/api';
 import { initCovers, warmCovers } from '../lib/covers';
 import { parseName } from '../lib/format';
-import { isRecompsName, setRecompsId } from '../lib/games';
 import { idb } from '../lib/idb';
 import type { ApiConsole, ApiFile, Game, GameConsole } from '../types';
 import { useUi } from './ui';
 
 interface LibraryState {
-  /** todas as pastas da raiz do Drive (inclui RECOMPS) */
+  /** todas as pastas da raiz do Drive */
   consoles: GameConsole[];
-  /** só os consoles de verdade: o que aparece em Consoles, Início e nos filtros */
+  /** o que aparece em Consoles, Início e nos filtros (hoje, todas as pastas) */
   shelf: GameConsole[];
-  /** id da pasta RECOMPS, se existir */
-  recompsId: string | null;
   byId: Record<string, GameConsole>;
   /** todos os jogos já carregados, de todos os consoles */
   all: Game[];
@@ -42,13 +39,11 @@ interface Snapshot {
   consoles: { id: string; name: string; files: ApiFile[] }[];
 }
 
-const RECOMPS_INFO = { short: 'PC', color: '#7c5cff', sys: null };
-
 function toConsole(c: ApiConsole): GameConsole {
   return {
     id: c.id,
     name: c.name.trim(),
-    info: isRecompsName(c.name) ? RECOMPS_INFO : consoleInfo(c.name),
+    info: consoleInfo(c.name),
     ptbr: isPtBr(c.name),
     games: null,
   };
@@ -81,15 +76,12 @@ function toGames(c: GameConsole, files: ApiFile[]): Game[] {
   });
 }
 
-/** Tudo que se calcula a partir da lista de consoles (índices, lista geral, RECOMPS). */
+/** Tudo que se calcula a partir da lista de consoles (índices, lista geral). */
 function derive(consoles: GameConsole[]) {
-  const recompsId = consoles.find((c) => isRecompsName(c.name))?.id ?? null;
-  setRecompsId(recompsId);
   const all = consoles.flatMap((c) => c.games || []);
   return {
     consoles,
-    recompsId,
-    shelf: consoles.filter((c) => c.id !== recompsId),
+    shelf: consoles,
     byId: Object.fromEntries(consoles.map((c) => [c.id, c])),
     all,
     byKey: Object.fromEntries(all.map((g) => [g.key, g])),
@@ -119,7 +111,6 @@ export const useLibrary = create<LibraryState>((set, get) => {
   return {
     consoles: [],
     shelf: [],
-    recompsId: null,
     byId: {},
     all: [],
     byKey: {},

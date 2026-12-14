@@ -8,14 +8,9 @@ export const downloadUrl = (g: Game) =>
 export const driveUrl = (g: Game) =>
   g.folder ? 'https://drive.google.com/drive/folders/' + g.id : 'https://drive.google.com/file/d/' + g.id + '/view';
 
-/* A pasta RECOMPS do Drive não é um console: tem página própria (/recomps). */
-export const isRecompsName = (name: string) => /^recomp(s|ilados?)?$/i.test(name.replace(/\([^)]*\)/g, '').trim());
-let recompsId: string | null = null;
-export const setRecompsId = (id: string | null) => void (recompsId = id);
-
 /** caminho da página de um console (e subpasta) */
 export const consolePath = (id: string, path: string[] = []) =>
-  (id === recompsId ? '/recomps' : '/console/' + encodeURIComponent(id)) + path.map((p) => '/' + encodeURIComponent(p)).join('');
+  '/console/' + encodeURIComponent(id) + path.map((p) => '/' + encodeURIComponent(p)).join('');
 
 export function sortList(list: Game[], sort: SortKey): Game[] {
   const l = list.slice();

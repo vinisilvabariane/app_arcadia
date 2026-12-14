@@ -60,7 +60,6 @@ export function App() {
           <Route index element={<Home />} />
           <Route path="consoles" element={<Consoles />} />
           <Route path="console/:id/*" element={<ConsolePage />} />
-          <Route path="recomps/*" element={<ConsolePage recomps />} />
           <Route path="franquias" element={<Franchises />} />
           <Route path="franquia/:id" element={<FranchisePage />} />
           <Route path="minha-lista" element={<MyList />} />

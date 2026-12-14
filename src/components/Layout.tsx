@@ -1,4 +1,4 @@
-import { Dices, Gamepad2, Heart, Home, Layers, LayoutGrid, Monitor, Play, Search, Users, type LucideIcon } from 'lucide-react';
+import { Dices, Gamepad2, Heart, Home, Layers, LayoutGrid, Play, Search, Users, type LucideIcon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { FRANCHISES } from '../data/franchises';
@@ -20,8 +20,6 @@ const NAV: { to: string; label: string; tab?: string; noTab?: boolean; icon: Luc
   // só com o "Jogar no navegador" ligado (chave de API do Drive)
   ...(PLAY_ENABLED ? [{ to: '/jogar', label: 'Jogar', icon: Play }] : []),
   { to: '/franquias', label: 'Franquias', icon: Layers, also: '/franquia/' },
-  // ports de PC: não rodam no celular
-  { to: '/recomps', label: 'Recomps', icon: Monitor, noTab: true },
   { to: '/minha-lista', label: 'Minha lista', tab: 'Lista', icon: Heart },
   { to: '/comunidade', label: 'Comunidade', icon: Users, also: '/perfil/' },
   { to: '/sortear', label: 'Sortear', icon: Dices },
@@ -38,7 +36,6 @@ function useSearchScope() {
   const { pathname } = useLocation();
   const [params] = useSearchParams();
   const byId = useLibrary((s) => s.byId);
-  const recompsId = useLibrary((s) => s.recompsId);
 
   let c = '';
   let f = '';
@@ -48,7 +45,6 @@ function useSearchScope() {
     c = params.get('c') || '';
     f = params.get('f') || '';
   } else if (inConsole) c = decodeURIComponent(inConsole[1]);
-  else if (pathname.startsWith('/recomps')) c = recompsId || '';
   else if (inFranchise) f = decodeURIComponent(inFranchise[1]);
 
   const franchise = f ? FRANCHISES.find((x) => x.id === f) : undefined;
@@ -56,7 +52,7 @@ function useSearchScope() {
   return {
     c,
     f: franchise ? f : '',
-    label: franchise ? franchise.name : one ? (one.id === recompsId ? 'Recomps' : one.name) : '',
+    label: franchise ? franchise.name : one ? one.name : '',
     color: franchise ? franchise.color : one?.info.color,
   };
 }
@@ -218,7 +214,6 @@ function useEscape() {
       const ui = useUi.getState();
       if (ui.modalKey) return ui.closeGame();
       if (pathname.startsWith('/franquia/')) return navigate('/franquias');
-      if (pathname.startsWith('/recomps/')) return navigate('/' + pathname.split('/').filter(Boolean).slice(0, -1).join('/'));
       if (pathname.startsWith('/console/')) {
         const parts = pathname.split('/').filter(Boolean); // ['console', id, ...pastas]
         return navigate(parts.length > 2 ? '/' + parts.slice(0, -1).join('/') : '/consoles');

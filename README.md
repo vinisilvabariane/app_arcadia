@@ -4,7 +4,6 @@ Meu acervo pessoal de jogos: um catálogo estilo streaming das ROMs guardadas no
 
 - **Início** com destaques, Top 10 do dia (sorteado todo dia, priorizando as franquias), fileiras por console e jogos em português
 - **Consoles** e subpastas (Jogos, DLC, Updates…)
-- **Recomps**: a pasta `RECOMPS` do Drive tem página própria e não aparece entre os consoles
 - **Franquias** (Mario, Zelda, Pokémon…) juntando jogos de todos os consoles
 - **Minha lista** de favoritos, salva no navegador
 - **Sortear**: roleta que escolhe o que jogar

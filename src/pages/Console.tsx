@@ -7,7 +7,7 @@ import { PlayButton } from '../components/PlayButton';
 import { Poster } from '../components/Poster';
 import { GameRail } from '../components/Rail';
 import { Tile, tileGrid } from '../components/Tile';
-import { btnPlay, btnSoft, EmptyBox, PageHero, SectionHead, SortTabs, Tag } from '../components/ui';
+import { btnPlay, btnSoft, EmptyBox, SectionHead, SortTabs, Tag } from '../components/ui';
 import { ConsolePicker } from '../components/ConsolePicker';
 import { HOME_TINT, isPtBr } from '../data/consoles';
 import { emusFor } from '../data/emulators';
@@ -79,11 +79,10 @@ function Billboard({ game: g, console: c, onShuffle, head }: { game: Game; conso
   );
 }
 
-/** Página de um console. Com `recomps`, é a página da pasta RECOMPS (sem faixa de consoles nem destaque). */
-export function ConsolePage({ recomps = false }: { recomps?: boolean }) {
+/** Página de um console. */
+export function ConsolePage() {
   const params = useParams();
-  const recompsId = useLibrary((s) => s.recompsId);
-  const id = recomps ? recompsId || '' : params.id || '';
+  const id = params.id || '';
   const splat = params['*'] || '';
   const path = useMemo(() => (splat ? splat.split('/').filter(Boolean) : []), [splat]);
 
@@ -107,8 +106,7 @@ export function ConsolePage({ recomps = false }: { recomps?: boolean }) {
   }, [games, path]);
   const sorted = useMemo(() => (view ? sortList(view.direct, sort) : []), [view, sort]);
 
-  const isRecomps = !!c && c.id === recompsId;
-  const chips = isRecomps ? null : (
+  const chips = (
     <ConsolePicker
       label="Trocar de console"
       consoles={consoles}
@@ -122,7 +120,7 @@ export function ConsolePage({ recomps = false }: { recomps?: boolean }) {
   if (!c) {
     return (
       <div className="gutter py-10">
-        <EmptyBox>{status === 'loading' ? 'Carregando…' : recomps ? <>Não achei uma pasta <b>RECOMPS</b> na raiz do Drive.</> : <>Console não encontrado. <Link to="/consoles" className="font-bold text-fg underline">Ver todos os consoles</Link></>}</EmptyBox>
+        <EmptyBox>{status === 'loading' ? 'Carregando…' : <>Console não encontrado. <Link to="/consoles" className="font-bold text-fg underline">Ver todos os consoles</Link></>}</EmptyBox>
       </div>
     );
   }
@@ -170,18 +168,8 @@ export function ConsolePage({ recomps = false }: { recomps?: boolean }) {
   );
 
   let top;
-  const isBillboard = !(isRecomps && !path.length) && !path.length;
-  if (isRecomps && !path.length) {
-    top = (
-      <>
-        <PageHero eyebrow="Jogos recompilados pra PC" title="Recomps">
-          Ports nativos feitos a partir dos jogos originais: rodam direto no computador, sem emulador.{' '}
-          <b>{plural(inside.length, 'arquivo', 'arquivos')}</b> · {fmtSize(totalSize(inside))}
-        </PageHero>
-        {folders}
-      </>
-    );
-  } else if (!path.length) {
+  const isBillboard = !path.length;
+  if (!path.length) {
     // Destaque: prefere arquivos soltos ou de uma pasta chamada "Jogos"/"Games".
     let pool = direct.length ? direct : inside.filter((g) => /jogo|game|rom/i.test(g.path[0] || ''));
     if (!pool.length) pool = inside;

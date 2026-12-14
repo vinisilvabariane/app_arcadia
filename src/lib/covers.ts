@@ -349,9 +349,9 @@ const consoleYear = (g: Game) => CONSOLE_YEAR[g.short] || 0;
 function wikiTitle(g: Game): string | null {
   if (g.folder || (g.sys && ARCADE_SYS.has(g.sys)) || /^(dlc|updates?|bios|patch)/i.test(g.path[0] || '')) return null;
   let t = g.title.replace(/[_]+/g, ' ').replace(/\[.*$/, '');
-  // Recomps e arquivos com nome de código ("CUSA03173"): o nome do jogo é o da pasta onde ele está
+  // Arquivos com nome de código ("CUSA03173" no PS4): o nome do jogo é o da pasta onde ele está
   const folder = g.path[g.path.length - 1];
-  if (folder && (/^recomp/i.test(g.consoleName.trim()) || /^[A-Z]{4}\d{5}$/.test(t.trim()))) t = folder;
+  if (folder && /^[A-Z]{4}\d{5}$/.test(t.trim())) t = folder;
   t = t.replace(/[-_\s]+(windows|win64|win32|pc|linux|port|recomp)\b/gi, ' ');
   if (!/\s/.test(t.trim())) t = t.replace(/-+/g, ' '); // "team-sonic-racing-base-nsp"
   t = stripJunk(t)

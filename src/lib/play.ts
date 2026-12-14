@@ -9,7 +9,7 @@ import { playSupported } from './playdb';
 export const PLAY_ENABLED: boolean = (!!DRIVE_API_KEY || !!DEV_ROM_URL) && playSupported();
 
 /** Núcleo que roda esse jogo, ou null se ele não ganha botão Jogar
-    (console sem núcleo, pasta, DLC/update, ou a pasta RECOMPS, que não tem sigla de console). */
+    (console sem núcleo, pasta, DLC/update). */
 export function playCore(g: Game | undefined): PlayCore | null {
   if (!PLAY_ENABLED || !g || g.folder || isExtra(g)) return null;
   if (/^bios$/i.test(g.path[0] || '') || isBiosFile(g.real || g.file)) return null; // arquivo de BIOS não é jogo

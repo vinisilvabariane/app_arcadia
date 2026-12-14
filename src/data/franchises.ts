@@ -3,8 +3,14 @@ import type { Franchise } from '../types';
 /* Franquias: agrupam jogos pelo nome, em qualquer console.
    "re" é testado no título em minúsculas, sem acento e só com letras/números/espaços.
    "not" tira quem só divide o nome com a franquia (Mario Andretti, Sonic Wings, Bare Knuckle - Ikari no Tekken). */
+/* Fora de qualquer franquia: não é o jogo em si.
+   Vídeos do GBA (episódios de desenho), cartões do e-Reader, discos de códigos de trapaça
+   e discos de demonstração com vários jogos ("Rival Schools + Resident Evil 2 + ..."). */
+export const NOT_A_GAME =
+  /\bgame boy advance video\b|\b(animal crossing|mario party|nes|kirby slide puzzle) e\b|\be reader\b|\baction replay\b|\brival schools resident evil\b|\bhi octane ridge racer\b|\bfade to black\b/;
+
 export const FRANCHISES: Franchise[] = [
-  { id: 'mario', name: 'Super Mario', color: '#e52521', re: /\b(mario|luigi)\b/, not: /\bmario (andretti|lemieux|mushano)\b/ },
+  { id: 'mario', name: 'Super Mario', color: '#e52521', re: /\b(mario|luigi)\b/, not: /\bmario (andretti|lemieux|mushano)\b|\bnba street\b|\bssx\b/ },
   { id: 'zelda', name: 'The Legend of Zelda', color: '#2e8b57', re: /\bzelda\b/ },
   { id: 'pokemon', name: 'Pokémon', color: '#f2b807', re: /\bpokemon\b/ },
   { id: 'sonic', name: 'Sonic', color: '#1f5fd6', re: /\bsonic\b/, not: /\bsonic (wings|blast man|council|spike|patrol car)\b|\bsuper sonic racer\b|\baero fighters\b/ },

@@ -1,3 +1,4 @@
+import { NOT_A_GAME } from '../data/franchises';
 import type { Franchise, Game, GameConsole, SortKey } from '../types';
 import { hasCover } from './covers';
 import { hash, norm } from './format';
@@ -95,7 +96,10 @@ export function franchiseGames(all: Game[], f: Franchise): Game[] {
   let cache = franchiseCache.get(all);
   if (!cache) franchiseCache.set(all, (cache = { playable: all.filter((g) => !g.folder && !isExtra(g)), byId: new Map() }));
   let list = cache.byId.get(f.id);
-  if (!list) cache.byId.set(f.id, (list = cache.playable.filter((g) => f.re.test(franchiseKey(g)) && !f.not?.test(franchiseKey(g)))));
+  if (!list) cache.byId.set(f.id, (list = cache.playable.filter((g) => {
+      const k = franchiseKey(g);
+      return f.re.test(k) && !f.not?.test(k) && !NOT_A_GAME.test(k);
+    })));
   return list;
 }
 

@@ -111,6 +111,8 @@ export interface Franchise {
   name: string;
   color: string;
   re: RegExp;
+  /** jogos que casam com re mas não são da franquia */
+  not?: RegExp;
 }
 
 export type SortKey = 'az' | 'recent' | 'size';

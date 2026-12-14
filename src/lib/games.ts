@@ -95,7 +95,7 @@ export function franchiseGames(all: Game[], f: Franchise): Game[] {
   let cache = franchiseCache.get(all);
   if (!cache) franchiseCache.set(all, (cache = { playable: all.filter((g) => !g.folder && !isExtra(g)), byId: new Map() }));
   let list = cache.byId.get(f.id);
-  if (!list) cache.byId.set(f.id, (list = cache.playable.filter((g) => f.re.test(franchiseKey(g)))));
+  if (!list) cache.byId.set(f.id, (list = cache.playable.filter((g) => f.re.test(franchiseKey(g)) && !f.not?.test(franchiseKey(g)))));
   return list;
 }
 

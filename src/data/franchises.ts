@@ -1,12 +1,13 @@
 import type { Franchise } from '../types';
 
 /* Franquias: agrupam jogos pelo nome, em qualquer console.
-   "re" é testado no título em minúsculas, sem acento e só com letras/números/espaços. */
+   "re" é testado no título em minúsculas, sem acento e só com letras/números/espaços.
+   "not" tira quem só divide o nome com a franquia (Mario Andretti, Sonic Wings, Bare Knuckle - Ikari no Tekken). */
 export const FRANCHISES: Franchise[] = [
-  { id: 'mario', name: 'Super Mario', color: '#e52521', re: /\b(mario|luigi)\b/ },
+  { id: 'mario', name: 'Super Mario', color: '#e52521', re: /\b(mario|luigi)\b/, not: /\bmario (andretti|lemieux|mushano)\b/ },
   { id: 'zelda', name: 'The Legend of Zelda', color: '#2e8b57', re: /\bzelda\b/ },
   { id: 'pokemon', name: 'Pokémon', color: '#f2b807', re: /\bpokemon\b/ },
-  { id: 'sonic', name: 'Sonic', color: '#1f5fd6', re: /\bsonic\b/ },
+  { id: 'sonic', name: 'Sonic', color: '#1f5fd6', re: /\bsonic\b/, not: /\bsonic (wings|blast man|council|spike|patrol car)\b|\bsuper sonic racer\b|\baero fighters\b/ },
   { id: 'ff', name: 'Final Fantasy', color: '#4a5fa8', re: /\bfinal fantasy\b|\bdissidia\b/ },
   { id: 'dq', name: 'Dragon Quest', color: '#2b6cc4', re: /\bdragon (quest|warrior)\b/ },
   { id: 'kh', name: 'Kingdom Hearts', color: '#7a4fc9', re: /\bkingdom hearts\b/ },
@@ -20,9 +21,9 @@ export const FRANCHISES: Franchise[] = [
   { id: 'megaman', name: 'Mega Man', color: '#1e88e5', re: /\b(mega ?man|rock ?man)\b/ },
   { id: 'sf', name: 'Street Fighter', color: '#d9480f', re: /\bstreet fighter\b/ },
   { id: 'mk', name: 'Mortal Kombat', color: '#b8860b', re: /\bmortal kombat\b/ },
-  { id: 'kof', name: 'The King of Fighters', color: '#c0392b', re: /\bking of fighters\b/ },
-  { id: 'tekken', name: 'Tekken', color: '#8b1e1e', re: /\btekken\b/ },
-  { id: 're', name: 'Resident Evil', color: '#7d1515', re: /\b(resident evil|biohazard)\b/ },
+  { id: 'kof', name: 'The King of Fighters', color: '#c0392b', re: /\bking of fighters\b/, not: /\bfatal fury\b/ },
+  { id: 'tekken', name: 'Tekken', color: '#8b1e1e', re: /\btekken\b/, not: /\b(bare knuckle|dokapon|ikari no tekken)\b/ },
+  { id: 're', name: 'Resident Evil', color: '#7d1515', re: /\b(resident evil|biohazard)\b/, not: /\bbiohazard battle\b/ },
   { id: 'sh', name: 'Silent Hill', color: '#5c5c5c', re: /\bsilent hill\b/ },
   { id: 'mgs', name: 'Metal Gear', color: '#4f6b4a', re: /\bmetal gear\b/ },
   { id: 'gow', name: 'God of War', color: '#a32020', re: /\bgod of war\b/ },
@@ -32,10 +33,10 @@ export const FRANCHISES: Franchise[] = [
   { id: 'naruto', name: 'Naruto', color: '#f07d1a', re: /\bnaruto\b/ },
   { id: 'yugioh', name: 'Yu-Gi-Oh!', color: '#a0782c', re: /\byu ?gi ?oh\b/ },
   { id: 'persona', name: 'Persona e Shin Megami Tensei', color: '#d4202a', re: /\b(persona|shin megami tensei|megami tensei)\b/ },
-  { id: 'tales', name: 'Tales of', color: '#2f8f8f', re: /\btales of\b/ },
-  { id: 'mh', name: 'Monster Hunter', color: '#8f6a2a', re: /\bmonster hunter\b/ },
+  { id: 'tales', name: 'Tales of', color: '#2f8f8f', re: /\btales of (destiny|eternia|phantasia|symphonia|graces|hearts|innocence|legendia|rebirth|vesperia|xillia|zestiria|berseria|arise|the abyss|the world|the tempest|the heroes|fandom|vs|link|the rays|crestoria|mobile)\b/ },
+  { id: 'mh', name: 'Monster Hunter', color: '#8f6a2a', re: /\bmonster hunter\b/, not: /\b(dokapon|cross hunter)\b/ },
   { id: 'gta', name: 'Grand Theft Auto', color: '#3d8f3d', re: /\b(grand theft auto|gta)\b/ },
-  { id: 'contra', name: 'Contra', color: '#b03a2e', re: /\bcontra\b/ },
+  { id: 'contra', name: 'Contra', color: '#b03a2e', re: /\bcontra\b/, not: /\bcontra (los|las|el|la)\b/ },
   { id: 'metalslug', name: 'Metal Slug', color: '#9a7b3c', re: /\bmetal slug\b/ },
   { id: 'bomberman', name: 'Bomberman', color: '#3a6fd8', re: /\bbomberman\b/ },
   { id: 'pacman', name: 'Pac-Man', color: '#f2c200', re: /\bpac ?man\b/ },

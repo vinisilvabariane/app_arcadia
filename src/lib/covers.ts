@@ -56,6 +56,11 @@ export function stripJunk(s: string): string {
     .trim();
 }
 
+/* Marca de sequência ou de outro jogo da série: "X" (Xenoblade Chronicles X), "2", "II".
+   Um nome com uma dessas a mais (ou a menos) é outro jogo, mesmo que o resto seja igual.
+   "1" e "I" não contam: "Persona" e "Persona 1" são o mesmo. */
+export const SEQUEL = /^([2-9]|[1-9]\d|ii|iii|iv|v|vi|vii|viii|ix|x|xi|xii|xiii|xiv|xv|xvi)$/;
+
 /** iguais, ou com 1 letra de diferença em palavras longas */
 export function nearWord(a: string, b: string): boolean {
   if (a === b) return true;
@@ -139,6 +144,7 @@ function wordMatch(idx: CoverIndex, name: string): string | null {
       }
       if (!ok) return;
     }
+    if (e.w.some((w, j) => !used.includes(j) && SEQUEL.test(w))) return; // "Street Fighter" não é "Street Fighter II"
     const extra = e.w.length - want.length;
     if (extra < bestExtra) {
       bestExtra = extra;
@@ -154,7 +160,7 @@ let matchDirty: Record<string, 1> = {};
 let matchTimer: ReturnType<typeof setTimeout> | undefined;
 
 function matchMem(sys: string) {
-  if (!MATCH_MEM[sys]) MATCH_MEM[sys] = storage.get<Record<string, string>>('arc-match-v2:' + sys, {});
+  if (!MATCH_MEM[sys]) MATCH_MEM[sys] = storage.get<Record<string, string>>('arc-match-v3:' + sys, {});
   return MATCH_MEM[sys];
 }
 function saveMatchMem(sys: string) {
@@ -162,13 +168,13 @@ function saveMatchMem(sys: string) {
   // grava no máximo a cada 1,5 s (e não a cada jogo resolvido)
   matchTimer ??= setTimeout(() => {
     matchTimer = undefined;
-    Object.keys(matchDirty).forEach((k) => storage.set('arc-match-v2:' + k, MATCH_MEM[k]));
+    Object.keys(matchDirty).forEach((k) => storage.set('arc-match-v3:' + k, MATCH_MEM[k]));
     matchDirty = {};
   }, 1500);
 }
 function forgetMatches(sys: string) {
   MATCH_MEM[sys] = {};
-  storage.remove('arc-match-v2:' + sys);
+  storage.remove('arc-match-v3:' + sys);
 }
 
 function loadedIdx(sys: string | null): CoverIndex | null {
@@ -212,7 +218,7 @@ export function hasCover(g: Game): boolean {
    não a do jogo original). A busca da eShop não libera acesso direto do navegador (CORS),
    mas aceita JSONP: a resposta vem como um script que chama uma função nossa.
    Um pedido por jogo, espaçados; resultado guardado no navegador como as outras capas. */
-const ESHOP_KEY = 'arc-eshop-v1';
+const ESHOP_KEY = 'arc-eshop-v2'; // v2: "X" e outras marcas de sequência contam
 const ESHOP_CONSOLES = new Set(['Switch', 'NS2']);
 let eshopMem: WikiMem | null = null;
 const em = () => (eshopMem ??= storage.get<WikiMem>(ESHOP_KEY, {}));
@@ -265,12 +271,15 @@ interface EshopDoc {
 }
 /** Quantas palavras sobram no nome da eShop, ou -1 se não for o mesmo jogo. */
 function extraWords(mine: string, theirs: string): number {
-  const want = coverWords(mine).filter((w) => w.length > 1 || /\d/.test(w));
+  const want = coverWords(mine).filter((w) => w.length > 1 || /\d/.test(w) || SEQUEL.test(w));
   const have = coverWords(theirs);
   if (!want.length) return -1;
-  const miss = want.filter((w) => !have.some((h) => nearWord(w, h))).length;
-  if (miss > (want.length >= 3 ? 1 : 0)) return -1;
-  return have.length - (want.length - miss);
+  const missing = want.filter((w) => !have.some((h) => nearWord(w, h)));
+  // pode faltar uma palavra qualquer, mas nunca a marca de sequência ("Xenoblade Chronicles X")
+  if (missing.length > (want.length >= 3 ? 1 : 0) || missing.some((w) => SEQUEL.test(w))) return -1;
+  // e o nome de lá não pode ter uma marca que o seu não tem
+  if (have.some((h) => SEQUEL.test(h) && !want.includes(h))) return -1;
+  return have.length - (want.length - missing.length);
 }
 
 async function pumpEshop(): Promise<void> {
@@ -640,9 +649,11 @@ function pump(): void {
 /** Liga o aviso de "chegou capa nova" e confere se alguma lista mudou desde a última visita. */
 export function initCovers(onChange: () => void): void {
   notify = onChange;
-  // casamentos da versão anterior (antes da correção do "&"): recalculados com a regra nova
+  // casamentos e capas de versões anteriores (antes das correções do "&" e das sequências): recalculados
   try {
-    Object.keys(localStorage).filter((k) => k.startsWith('arc-match-v1:')).forEach((k) => localStorage.removeItem(k));
+    Object.keys(localStorage)
+      .filter((k) => /^arc-match-v[12]:|^arc-eshop-v1$/.test(k))
+      .forEach((k) => localStorage.removeItem(k));
   } catch {
     /* sem acesso ao localStorage */
   }
